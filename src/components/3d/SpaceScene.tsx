@@ -1,0 +1,143 @@
+import React, { useRef } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls, Stars } from '@react-three/drei';
+import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { useAsteroid } from '../../context/AsteroidContext';
+import { Sun } from './Sun';
+import { Earth } from './Earth';
+import { Planets } from './Planets';
+import { AsteroidBelts } from './AsteroidBelts';
+import { AsteroidOrbit } from './AsteroidOrbit';
+import { AsteroidMesh } from './AsteroidMesh';
+import { CameraFocus } from './CameraFocus';
+
+export const SpaceScene: React.FC = () => {
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const {
+    filteredAsteroids,
+    selectedAsteroid,
+    hoveredAsteroid,
+    selectedCelestialBody,
+    simulationDays,
+    showOrbits,
+    showMoonOrbits,
+    showAsteroidBelt,
+    showLabels,
+    selectAsteroid,
+    setHoveredAsteroid,
+    selectCelestialBody,
+    selectMoon,
+    focusOnSun
+  } = useAsteroid();
+
+  return (
+    <div className="w-full h-full absolute inset-0 bg-[#030712] overflow-hidden select-none">
+      <Canvas
+        camera={{ position: [0, 58, 88], fov: 45, near: 0.1, far: 3500 }}
+        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        onPointerMissed={() => {
+          selectAsteroid(null);
+          selectCelestialBody(null);
+          selectMoon(null);
+        }}
+      >
+        <color attach="background" args={['#030712']} />
+
+        {/* Global Space Lighting */}
+        <ambientLight intensity={0.28} color="#e2e8f0" />
+
+        {/* Dynamic High-Density Starfield */}
+        <Stars
+          radius={600}
+          depth={120}
+          count={9000}
+          factor={5.5}
+          saturation={0.1}
+          fade
+          speed={1.0}
+        />
+
+        {/* Smooth OrbitControls */}
+        <OrbitControls
+          ref={controlsRef}
+          enableDamping
+          dampingFactor={0.06}
+          rotateSpeed={0.7}
+          zoomSpeed={0.9}
+          panSpeed={0.6}
+          minDistance={1.8}
+          maxDistance={550}
+          maxPolarAngle={Math.PI / 2 + 0.3}
+        />
+
+        {/* Camera Smooth Lerp Controller */}
+        <CameraFocus controlsRef={controlsRef} />
+
+        {/* Centerpiece: Radiant Sun (Sol) */}
+        <Sun
+          showLabels={showLabels}
+          onClick={focusOnSun}
+        />
+
+        {/* Photorealistic Earth & Moon at 1.0 AU */}
+        <Earth
+          simulationDays={simulationDays}
+          showOrbits={showOrbits}
+          showMoonOrbits={showMoonOrbits}
+          showLabels={showLabels}
+          isSelected={selectedCelestialBody?.id === 'earth'}
+          onSelectEarth={(data, pos) => selectCelestialBody(data, pos)}
+          onSelectMoon={(moon, planet, pos) => selectMoon(moon, planet, pos)}
+        />
+
+        {/* Solar System Planets (Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto) */}
+        <Planets
+          simulationDays={simulationDays}
+          showOrbits={showOrbits}
+          showMoonOrbits={showMoonOrbits}
+          showLabels={showLabels}
+          selectedBodyId={selectedCelestialBody?.id}
+          onSelectPlanet={(data, pos) => selectCelestialBody(data, pos)}
+          onSelectMoon={(moon, planet, pos) => selectMoon(moon, planet, pos)}
+        />
+
+        {/* Main Asteroid Belt (1400+ asteroids), Trojans, & Major Belt Bodies (Ceres, Vesta, Pallas, etc.) */}
+        <AsteroidBelts
+          simulationDays={simulationDays}
+          showBelt={showAsteroidBelt}
+          showLabels={showLabels}
+          onSelectBeltObject={(data, pos) => selectCelestialBody(data, pos)}
+        />
+
+        {/* Tracked NASA NEOs & Keplerian Orbits */}
+        {filteredAsteroids.map((asteroid) => {
+          const isSelected = selectedAsteroid?.id === asteroid.id;
+          const isHovered = hoveredAsteroid?.id === asteroid.id;
+
+          return (
+            <group key={asteroid.id}>
+              {/* Elliptical Keplerian Orbit Line */}
+              {showOrbits && (
+                <AsteroidOrbit
+                  asteroid={asteroid}
+                  isSelected={isSelected}
+                  isHovered={isHovered}
+                />
+              )}
+
+              {/* 3D Asteroid Rock Mesh */}
+              <AsteroidMesh
+                asteroid={asteroid}
+                isSelected={isSelected}
+                isHovered={isHovered}
+                simulationDays={simulationDays}
+                onSelect={selectAsteroid}
+                onHover={setHoveredAsteroid}
+              />
+            </group>
+          );
+        })}
+      </Canvas>
+    </div>
+  );
+};

@@ -1,0 +1,39 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="planetGlow" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#cffafe" />
+      <stop offset="25%" stop-color="#38bdf8" />
+      <stop offset="65%" stop-color="#0284c7" />
+      <stop offset="90%" stop-color="#075985" />
+      <stop offset="100%" stop-color="#082f49" />
+    </radialGradient>
+    <filter id="haloGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="120" height="120" rx="24" fill="#030712" />
+
+  <!-- Outer Orbit -->
+  <circle cx="60" cy="60" r="48" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.6" />
+  <!-- Outer Satellite -->
+  <circle cx="108" cy="60" r="4" fill="#ffffff" filter="url(#haloGlow)" />
+
+  <!-- Inclined Orbit 1 -->
+  <ellipse cx="60" cy="60" rx="44" ry="18" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-opacity="0.45" transform="rotate(28 60 60)" />
+
+  <!-- Inclined Orbit 2 -->
+  <ellipse cx="60" cy="60" rx="44" ry="18" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-opacity="0.45" transform="rotate(-28 60 60)" />
+
+  <!-- Inner Dot -->
+  <circle cx="84" cy="77" r="2.5" fill="#38bdf8" filter="url(#haloGlow)" />
+
+  <!-- Center Glowing Planet -->
+  <circle cx="60" cy="60" r="24" fill="#00f0ff" fill-opacity="0.25" filter="url(#haloGlow)" />
+  <circle cx="60" cy="60" r="20" fill="url(#planetGlow)" />
+  <ellipse cx="55" cy="53" rx="8" ry="5" fill="#ffffff" fill-opacity="0.5" />
+</svg>
