@@ -6,7 +6,9 @@ import {
   VolumeX,
   RefreshCw,
   Search,
-  CalendarRange
+  CalendarRange,
+  Camera,
+  Check
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
@@ -38,6 +40,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
   const [isMuted, setIsMuted] = useState(soundFx.getMuted());
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [selectedStartDate, setSelectedStartDate] = useState(activeDateRange.start);
+  const [snapshotSaved, setSnapshotSaved] = useState(false);
 
   useEffect(() => {
     const updateTime = () => {
@@ -74,6 +77,24 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
     const today = new Date().toISOString().split('T')[0];
     setSelectedStartDate(today);
     await handleApplyDateWindow(today);
+  };
+
+  const handleSnapshot = () => {
+    const canvas = document.querySelector('#cosmic-watch-scene canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      const slug = (targetFocusName || 'solar-system').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      link.download = `cosmic-watch-${slug}-${new Date().toISOString().split('T')[0]}.png`;
+      link.href = dataUrl;
+      link.click();
+      soundFx.playSuccess();
+      setSnapshotSaved(true);
+      setTimeout(() => setSnapshotSaved(false), 1800);
+    } catch (err) {
+      console.warn('Snapshot failed:', err);
+    }
   };
 
   return (
@@ -248,6 +269,16 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
                 {watchlist.length}
               </span>
             )}
+          </button>
+
+          <button
+            onClick={handleSnapshot}
+            title="Capture 3D Scene Snapshot (PNG)"
+            className={`p-2 rounded-xl hud-btn transition-colors ${
+              snapshotSaved ? 'border-emerald-400/50 text-emerald-300' : ''
+            }`}
+          >
+            {snapshotSaved ? <Check className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
           </button>
 
           <button

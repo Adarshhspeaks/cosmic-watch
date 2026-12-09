@@ -12,6 +12,7 @@ import { AsteroidOrbit } from './AsteroidOrbit';
 import { AsteroidMesh } from './AsteroidMesh';
 import { CameraFocus } from './CameraFocus';
 import { CoordinateGrid } from './CoordinateGrid';
+import { EarthAsteroidVector } from './EarthAsteroidVector';
 
 export const SpaceScene: React.FC = () => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -34,12 +35,13 @@ export const SpaceScene: React.FC = () => {
   } = useAsteroid();
 
   return (
-    <div className="w-full h-full absolute inset-0 bg-[#02050d] overflow-hidden select-none">
+    <div id="cosmic-watch-scene" className="w-full h-full absolute inset-0 bg-[#02050d] overflow-hidden select-none">
       <Canvas
         camera={{ position: [0, 58, 88], fov: 45, near: 0.1, far: 3500 }}
         gl={{
           antialias: true,
           alpha: false,
+          preserveDrawingBuffer: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08
@@ -84,6 +86,15 @@ export const SpaceScene: React.FC = () => {
 
         {/* Optional Ecliptic Coordinate & Distance Grid */}
         {showGrid && <CoordinateGrid showLabels={showLabels} />}
+
+        {/* Live Earth-to-Selected-Asteroid Distance Vector */}
+        {selectedAsteroid && (
+          <EarthAsteroidVector
+            asteroid={selectedAsteroid}
+            simulationDays={simulationDays}
+            showLabels={showLabels}
+          />
+        )}
 
         {/* Centerpiece: Radiant Sun (Sol) */}
         <Sun
