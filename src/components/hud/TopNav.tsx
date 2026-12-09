@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Compass,
   Bookmark,
@@ -8,7 +8,8 @@ import {
   Search,
   CalendarRange,
   Camera,
-  Check
+  Check,
+  Play
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
@@ -17,9 +18,15 @@ import { CosmicWatchLogo } from '../common/CosmicWatchLogo';
 
 interface TopNavProps {
   onOpenSearch?: () => void;
+  isTourActive?: boolean;
+  onToggleTour?: () => void;
 }
 
-export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
+export const TopNav: React.FC<TopNavProps> = ({
+  onOpenSearch,
+  isTourActive = false,
+  onToggleTour
+}) => {
   const {
     telemetryStats,
     resetCamera,
@@ -41,6 +48,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [selectedStartDate, setSelectedStartDate] = useState(activeDateRange.start);
   const [snapshotSaved, setSnapshotSaved] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const updateTime = () => {
@@ -55,6 +63,17 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (!isDatePickerOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (datePickerRef.current && !datePickerRef.current.contains(e.target as Node)) {
+        setIsDatePickerOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handleOutside);
+    return () => window.removeEventListener('mousedown', handleOutside);
+  }, [isDatePickerOpen]);
+
   const handleMuteToggle = () => {
     const nextMuted = soundFx.toggleMute();
     setIsMuted(nextMuted);
@@ -66,7 +85,6 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
   const handleApplyDateWindow = async (startStr: string) => {
     const startMs = new Date(`${startStr}T00:00:00Z`).getTime();
     if (Number.isNaN(startMs)) return;
-    // NASA NeoWs feed supports max 7-day range (start + 6 days)
     const endStr = new Date(startMs + 6 * 86400000).toISOString().split('T')[0];
     setIsDatePickerOpen(false);
     soundFx.playBlip(820);
@@ -123,7 +141,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
               </span>
             )}
 
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] truncate max-w-[190px]">
+            <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] truncate max-w-[180px]">
               <span className="text-slate-500">Focus</span>
               <span className="text-slate-100 font-medium truncate">
                 {targetFocusName || 'Solar System'}
@@ -173,7 +191,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
           </div>
         </div>
 
-        {/* Right: Quick Search, Date Window & Utility Actions */}
+        {/* Right: Quick Search, Date Window & Segmented Utilities */}
         <div className="flex items-center gap-1.5">
           {onOpenSearch && (
             <button
@@ -193,7 +211,7 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
           )}
 
           {/* NASA NeoWs 7-Day Date Window Picker */}
-          <div className="relative">
+          <div className="relative" ref={datePickerRef}>
             <button
               onClick={() => {
                 soundFx.playBlip(700, 0.02);
@@ -248,9 +266,25 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
             )}
           </div>
 
+          {onToggleTour && (
+            <button
+              onClick={() => {
+                soundFx.playBlip(780, 0.03);
+                onToggleTour();
+              }}
+              title="Start Guided Solar System & Asteroid Tour"
+              className={`px-2.5 py-1.5 rounded-xl hud-btn flex items-center gap-1.5 ${
+                isTourActive ? 'hud-btn-primary' : ''
+              }`}
+            >
+              <Play className={`w-3.5 h-3.5 ${isTourActive ? 'fill-current text-sky-300' : 'text-sky-400'}`} />
+              <span className="hidden md:inline">Tour</span>
+            </button>
+          )}
+
           <button
             onClick={resetCamera}
-            title="Reset to Solar System Overview"
+            title="Reset to Solar System Overview (R)"
             className="px-2.5 py-1.5 rounded-xl hud-btn flex items-center gap-1.5"
           >
             <Compass className="w-3.5 h-3.5 text-sky-400" />
@@ -271,36 +305,41 @@ export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
             )}
           </button>
 
-          <button
-            onClick={handleSnapshot}
-            title="Capture 3D Scene Snapshot (PNG)"
-            className={`p-2 rounded-xl hud-btn transition-colors ${
-              snapshotSaved ? 'border-emerald-400/50 text-emerald-300' : ''
-            }`}
-          >
-            {snapshotSaved ? <Check className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
-          </button>
+          {/* Compact Utility Icon Group */}
+          <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl p-0.5">
+            <button
+              onClick={handleSnapshot}
+              title="Capture 3D Scene Snapshot (PNG)"
+              className={`p-1.5 rounded-lg transition-colors ${
+                snapshotSaved
+                  ? 'text-emerald-300 bg-emerald-500/15'
+                  : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
+              }`}
+            >
+              {snapshotSaved ? <Check className="w-3.5 h-3.5" /> : <Camera className="w-3.5 h-3.5" />}
+            </button>
 
-          <button
-            onClick={() => refreshData()}
-            disabled={loading}
-            title="Sync Fresh NASA Data"
-            className="p-2 rounded-xl hud-btn disabled:opacity-40"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-sky-400' : ''}`} />
-          </button>
+            <button
+              onClick={() => refreshData()}
+              disabled={loading}
+              title="Sync Fresh NASA Data"
+              className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors disabled:opacity-40"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-sky-400' : ''}`} />
+            </button>
 
-          <button
-            onClick={handleMuteToggle}
-            title={isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
-            className="p-2 rounded-xl hud-btn"
-          >
-            {isMuted ? (
-              <VolumeX className="w-3.5 h-3.5 text-rose-400" />
-            ) : (
-              <Volume2 className="w-3.5 h-3.5 text-slate-300" />
-            )}
-          </button>
+            <button
+              onClick={handleMuteToggle}
+              title={isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
+              className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+            >
+              {isMuted ? (
+                <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </header>

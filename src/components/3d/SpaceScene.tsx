@@ -13,6 +13,7 @@ import { AsteroidMesh } from './AsteroidMesh';
 import { CameraFocus } from './CameraFocus';
 import { CoordinateGrid } from './CoordinateGrid';
 import { EarthAsteroidVector } from './EarthAsteroidVector';
+import { MilkyWayBackdrop } from './MilkyWayBackdrop';
 
 export const SpaceScene: React.FC = () => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -55,7 +56,11 @@ export const SpaceScene: React.FC = () => {
         <color attach="background" args={['#02050d']} />
 
         {/* Global Space Lighting */}
-        <ambientLight intensity={0.28} color="#e2e8f0" />
+        <ambientLight intensity={0.32} color="#e2e8f0" />
+        <hemisphereLight args={['#38bdf8', '#02050d', 0.2]} />
+
+        {/* Distant Milky Way Galactic Skyband */}
+        <MilkyWayBackdrop />
 
         {/* Dynamic High-Density Starfield */}
         <Stars

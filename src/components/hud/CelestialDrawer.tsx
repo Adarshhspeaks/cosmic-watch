@@ -65,26 +65,46 @@ export const CelestialDrawer: React.FC = () => {
         className="w-[360px] max-w-[92vw] h-full max-h-full pointer-events-auto flex flex-col min-h-0"
       >
         <div className="h-full flex flex-col rounded-2xl overflow-hidden hud-panel">
-          {/* Header */}
+          {/* Header with Miniature Planet Orb */}
           <div className="p-4 border-b border-white/10 flex items-start justify-between gap-3 shrink-0">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium capitalize border flex items-center gap-1 ${categoryColor}`}>
-                  <Globe className="w-3 h-3" />
-                  {categoryLabel}
-                </span>
-                {!isMoonView && body && (
-                  <span className="text-[11px] font-mono-hud text-slate-400">
-                    {body.semiMajorAxisAU > 0 ? `${body.semiMajorAxisAU.toFixed(2)} AU` : 'Solar Center'}
-                  </span>
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="relative w-11 h-11 flex items-center justify-center shrink-0 mt-0.5">
+                <div
+                  className="w-9 h-9 rounded-full shadow-inner"
+                  style={{
+                    background: `radial-gradient(circle at 32% 30%, #ffffffcc 0%, ${
+                      isMoonView ? selectedMoon.color : body?.color || '#38bdf8'
+                    } 48%, #02050d 100%)`,
+                    boxShadow: `0 0 18px ${isMoonView ? selectedMoon.color : body?.color || '#38bdf8'}40`
+                  }}
+                />
+                {!isMoonView && body?.rings && (
+                  <div
+                    className="absolute w-12 h-3 rounded-full border border-amber-200/70 pointer-events-none"
+                    style={{ transform: 'rotate(-20deg)' }}
+                  />
                 )}
               </div>
-              <h2 className="text-xl font-bold text-white leading-tight">
-                {title}
-              </h2>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                {isMoonView ? selectedMoon.description : body?.description}
-              </p>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium capitalize border flex items-center gap-1 ${categoryColor}`}>
+                    <Globe className="w-3 h-3" />
+                    {categoryLabel}
+                  </span>
+                  {!isMoonView && body && (
+                    <span className="text-[11px] font-mono-hud text-slate-400">
+                      {body.semiMajorAxisAU > 0 ? `${body.semiMajorAxisAU.toFixed(2)} AU` : 'Solar Center'}
+                    </span>
+                  )}
+                </div>
+                <h2 className="text-lg font-bold text-white leading-tight">
+                  {title}
+                </h2>
+                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                  {isMoonView ? selectedMoon.description : body?.description}
+                </p>
+              </div>
             </div>
 
             <button

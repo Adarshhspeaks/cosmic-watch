@@ -41,11 +41,11 @@ export const TimeScrubber: React.FC = () => {
   const isLiveNow = Math.abs(simulationDays) < 0.1 && timeSpeed === 1;
 
   return (
-    <div className="pointer-events-auto w-full max-w-2xl">
-      <div className="hud-panel px-4 py-2 rounded-2xl flex flex-col gap-1.5">
-        {/* Top Row: Simulated Timestamp + Playback Controls */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2.5 text-xs">
+    <div className="pointer-events-auto w-full max-w-xl">
+      <div className="hud-panel px-3.5 py-2 rounded-2xl flex flex-col gap-1.5">
+        {/* Top Row: Timestamp + Compact Playback Controls */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 text-xs">
             <span className="font-mono-hud font-semibold text-white">
               {dateFormatted}
             </span>
@@ -58,18 +58,18 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={() => handleSpeedChange(-10)}
               title="Reverse 10x"
-              className={`px-2 py-1 rounded-full transition-colors flex items-center gap-0.5 ${
+              className={`px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
                 timeSpeed === -10 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Rewind className="w-3 h-3" />
+              <Rewind className="w-2.5 h-2.5" />
               <span>10x</span>
             </button>
 
             <button
               onClick={() => handleSpeedChange(-1)}
               title="Reverse 1x"
-              className={`px-2 py-1 rounded-full transition-colors ${
+              className={`px-2 py-0.5 rounded-full transition-colors ${
                 timeSpeed === -1 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -78,9 +78,9 @@ export const TimeScrubber: React.FC = () => {
 
             <button
               onClick={() => handleSpeedChange(timeSpeed === 0 ? 1 : 0)}
-              title={timeSpeed === 0 ? 'Resume' : 'Pause'}
-              className={`p-1.5 rounded-full transition-colors ${
-                timeSpeed === 0 ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white hover:bg-white/10'
+              title={timeSpeed === 0 ? 'Resume (Space)' : 'Pause (Space)'}
+              className={`p-1 rounded-full transition-colors mx-0.5 ${
+                timeSpeed === 0 ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:text-white hover:bg-white/10'
               }`}
             >
               {timeSpeed === 0 ? <Play className="w-3 h-3 fill-current" /> : <Pause className="w-3 h-3" />}
@@ -89,7 +89,7 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={handleResetToNow}
               title="Snap to Live Real-Time"
-              className={`px-2.5 py-1 rounded-full transition-colors font-sans-hud font-medium ${
+              className={`px-2 py-0.5 rounded-full transition-colors font-sans-hud font-medium ${
                 isLiveNow
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
                   : 'text-slate-300 hover:text-white hover:bg-white/10'
@@ -101,7 +101,7 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={() => handleSpeedChange(1)}
               title="Real-Time 1x"
-              className={`px-2 py-1 rounded-full transition-colors ${
+              className={`px-2 py-0.5 rounded-full transition-colors ${
                 timeSpeed === 1 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -111,30 +111,30 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={() => handleSpeedChange(10)}
               title="Forward 10x"
-              className={`px-2 py-1 rounded-full transition-colors flex items-center gap-0.5 ${
+              className={`px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
                 timeSpeed === 10 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
               <span>10x</span>
-              <FastForward className="w-3 h-3" />
+              <FastForward className="w-2.5 h-2.5" />
             </button>
 
             <button
               onClick={() => handleSpeedChange(50)}
               title="Warp 50x"
-              className={`px-2 py-1 rounded-full transition-colors flex items-center gap-0.5 ${
+              className={`px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
                 timeSpeed === 50 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Zap className="w-3 h-3 text-amber-400" />
+              <Zap className="w-2.5 h-2.5 text-amber-400" />
               <span>50x</span>
             </button>
           </div>
         </div>
 
         {/* Bottom Row: Smooth Timeline Scrubber */}
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono-hud text-slate-500 w-10 shrink-0">-1 yr</span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-[10px] font-mono-hud text-slate-500 w-8 shrink-0">-1y</span>
           <div className="relative flex-1 flex items-center">
             <input
               type="range"
@@ -145,9 +145,9 @@ export const TimeScrubber: React.FC = () => {
               onChange={(e) => setSimulationDays(parseFloat(e.target.value))}
               className="w-full hud-slider cursor-pointer"
             />
-            <div className="absolute left-1/2 -translate-x-1/2 w-0.5 h-2.5 bg-emerald-400/70 rounded-full pointer-events-none" />
+            <div className="absolute left-1/2 -translate-x-1/2 w-0.5 h-2 bg-emerald-400/70 rounded-full pointer-events-none" />
           </div>
-          <span className="text-[10px] font-mono-hud text-slate-500 w-10 text-right shrink-0">+1 yr</span>
+          <span className="text-[10px] font-mono-hud text-slate-500 w-8 text-right shrink-0">+1y</span>
         </div>
       </div>
     </div>

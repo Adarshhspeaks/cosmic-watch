@@ -47,7 +47,7 @@ html, body, #root {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.42);
+  background: rgba(148, 163, 184, 0.45);
 }
 
 .scrollbar-none::-webkit-scrollbar {
@@ -78,35 +78,55 @@ html, body, #root {
   letter-spacing: -0.02em;
 }
 
-/* Modern Dark Obsidian Glass Panels */
+/* Optical Obsidian Glass Panels */
 .hud-panel {
-  background: rgba(7, 11, 20, 0.78);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 19, 34, 0.84) 0%,
+    rgba(7, 11, 20, 0.80) 100%
+  );
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 24px 60px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 1px 0 rgba(255, 255, 255, 0.09) inset;
 }
 
 .hud-panel-hazard {
-  background: rgba(18, 9, 15, 0.84);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border: 1px solid rgba(244, 63, 94, 0.28);
+  background: linear-gradient(
+    180deg,
+    rgba(28, 11, 20, 0.88) 0%,
+    rgba(15, 7, 13, 0.84) 100%
+  );
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(244, 63, 94, 0.3);
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.65),
-    0 0 30px rgba(244, 63, 94, 0.08),
-    inset 0 1px 0 rgba(244, 63, 94, 0.14);
+    0 24px 60px -12px rgba(0, 0, 0, 0.75),
+    0 0 36px rgba(244, 63, 94, 0.1),
+    0 1px 0 rgba(244, 63, 94, 0.18) inset;
+}
+
+.hud-subcard {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.hud-subcard:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 /* Subtle Atmospheric Edge Vignette */
 .space-vignette {
   background: radial-gradient(
     circle at 50% 50%,
-    transparent 52%,
-    rgba(2, 5, 13, 0.45) 85%,
-    rgba(2, 5, 13, 0.75) 100%
+    transparent 50%,
+    rgba(2, 5, 13, 0.42) 84%,
+    rgba(2, 5, 13, 0.76) 100%
   );
   pointer-events: none;
 }
@@ -114,12 +134,12 @@ html, body, #root {
 /* Clean Interactive Buttons */
 .hud-btn {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   color: #cbd5e1;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
 }
 
 .hud-btn:hover {
@@ -134,14 +154,15 @@ html, body, #root {
 
 .hud-btn-primary {
   background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.36);
   color: #7dd3fc;
 }
 
 .hud-btn-primary:hover {
   background: rgba(56, 189, 248, 0.26);
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: rgba(56, 189, 248, 0.58);
   color: #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
 }
 
 .hud-btn-hazard {
@@ -174,13 +195,13 @@ input[type="range"].hud-slider::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #38bdf8;
   border: 2px solid #02050d;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 
 input[type="range"].hud-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
+  transform: scale(1.2);
 }
 
 input[type="range"].hud-slider::-moz-range-thumb {
@@ -189,6 +210,6 @@ input[type="range"].hud-slider::-moz-range-thumb {
   border-radius: 9999px;
   background: #38bdf8;
   border: 2px solid #02050d;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
   cursor: pointer;
 }

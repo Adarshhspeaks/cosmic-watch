@@ -305,28 +305,28 @@ export const AsteroidEyesCard: React.FC = () => {
           {activeTab === 'orbit' && (
             <div className="space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="p-2.5 rounded-xl hud-subcard">
                   <span className="block text-[11px] text-slate-400">Semi-Major Axis</span>
                   <span className="text-sm font-semibold text-sky-300 font-mono-hud mt-0.5 block">
                     {orbitalData?.semi_major_axis ? `${parseFloat(orbitalData.semi_major_axis).toFixed(3)} AU` : '1.150 AU'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="p-2.5 rounded-xl hud-subcard">
                   <span className="block text-[11px] text-slate-400">Eccentricity</span>
                   <span className="text-sm font-semibold text-amber-300 font-mono-hud mt-0.5 block">
                     {orbitalData?.eccentricity ? parseFloat(orbitalData.eccentricity).toFixed(3) : '0.191'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="p-2.5 rounded-xl hud-subcard">
                   <span className="block text-[11px] text-slate-400">Inclination</span>
                   <span className="text-sm font-semibold text-white font-mono-hud mt-0.5 block">
                     {orbitalData?.inclination ? `${parseFloat(orbitalData.inclination).toFixed(2)}°` : '3.33°'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="p-2.5 rounded-xl hud-subcard">
                   <span className="block text-[11px] text-slate-400">Orbital Period</span>
                   <span className="text-sm font-semibold text-white font-mono-hud mt-0.5 block">
                     {orbitalData?.orbital_period ? `${Math.round(parseFloat(orbitalData.orbital_period))} d` : '323 d'}
@@ -334,7 +334,7 @@ export const AsteroidEyesCard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between text-xs">
+              <div className="p-2.5 rounded-xl hud-subcard flex items-center justify-between text-xs">
                 <span className="text-slate-400">Perihelion / Aphelion</span>
                 <span className="font-semibold text-white font-mono-hud">
                   {orbitalData?.perihelion_distance ? parseFloat(orbitalData.perihelion_distance).toFixed(2) : '0.75'} /{' '}
@@ -345,38 +345,84 @@ export const AsteroidEyesCard: React.FC = () => {
           )}
 
           {activeTab === 'approach' && (
-            <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] space-y-2.5 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400 flex items-center gap-2">
-                  <Calendar className="w-3.5 h-3.5 text-sky-400" />
-                  Flyby Date
-                </span>
-                <span className="font-semibold text-white font-mono-hud">
-                  {approach?.close_approach_date || '2029-04-13'}
-                </span>
+            <div className="space-y-2.5 text-xs">
+              <div className="p-3 rounded-xl hud-subcard space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400 flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5 text-sky-400" />
+                    Flyby Date
+                  </span>
+                  <span className="font-semibold text-white font-mono-hud">
+                    {approach?.close_approach_date || '2029-04-13'}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400 flex items-center gap-2">
+                    <Activity className="w-3.5 h-3.5 text-sky-400" />
+                    Miss Distance
+                  </span>
+                  <span className="font-semibold text-amber-300 font-mono-hud text-right">
+                    {missDistances.ldStr}{' '}
+                    <span className="text-slate-400 text-[11px] font-normal">({missDistances.kmStr})</span>
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400 flex items-center gap-2">
+                    <Compass className="w-3.5 h-3.5 text-sky-400" />
+                    Relative Speed
+                  </span>
+                  <span className="font-semibold text-sky-300 font-mono-hud text-right">
+                    {velocities.kmS}{' '}
+                    <span className="text-slate-400 text-[11px] font-normal">({velocities.kmH})</span>
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400 flex items-center gap-2">
-                  <Activity className="w-3.5 h-3.5 text-sky-400" />
-                  Miss Distance
-                </span>
-                <span className="font-semibold text-amber-300 font-mono-hud text-right">
-                  {missDistances.ldStr}{' '}
-                  <span className="text-slate-400 text-[11px] font-normal">({missDistances.kmStr})</span>
-                </span>
-              </div>
+              {/* Earth-Moon Proximity Visual Scale */}
+              {(() => {
+                const missLd = missKm > 0 ? missKm / 384400 : 1;
+                const scaleMaxLd = Math.max(2, missLd * 1.15);
+                const moonPct = Math.min(95, (1 / scaleMaxLd) * 100);
+                const astPct = Math.min(98, Math.max(4, (missLd / scaleMaxLd) * 100));
 
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400 flex items-center gap-2">
-                  <Compass className="w-3.5 h-3.5 text-sky-400" />
-                  Relative Speed
-                </span>
-                <span className="font-semibold text-sky-300 font-mono-hud text-right">
-                  {velocities.kmS}{' '}
-                  <span className="text-slate-400 text-[11px] font-normal">({velocities.kmH})</span>
-                </span>
-              </div>
+                return (
+                  <div className="p-3 rounded-xl hud-subcard space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span>Earth–Moon Proximity Scale</span>
+                      <span className="font-mono-hud text-slate-200">{missLd.toFixed(2)} LD</span>
+                    </div>
+                    <div className="relative h-5 flex items-center">
+                      <div className="w-full h-1 rounded-full bg-white/10" />
+                      {/* Earth Marker */}
+                      <div
+                        className="absolute left-0 w-2.5 h-2.5 rounded-full bg-sky-400 border border-[#02050d]"
+                        title="Earth (0 LD)"
+                      />
+                      {/* Moon Marker (1.0 LD) */}
+                      <div
+                        className="absolute -translate-x-1/2 w-2 h-2 rounded-full bg-slate-300 border border-[#02050d]"
+                        style={{ left: `${moonPct}%` }}
+                        title="Moon Orbit (1.0 LD)"
+                      />
+                      {/* Asteroid Marker */}
+                      <div
+                        className={`absolute -translate-x-1/2 w-2.5 h-2.5 rounded-full border border-[#02050d] ${
+                          isHazardous ? 'bg-rose-400 shadow-[0_0_8px_#f43f5e]' : 'bg-amber-300 shadow-[0_0_8px_#fbbf24]'
+                        }`}
+                        style={{ left: `${astPct}%` }}
+                        title={`Flyby at ${missLd.toFixed(2)} LD`}
+                      />
+                    </div>
+                    <div className="flex justify-between text-[10px] font-mono-hud text-slate-500">
+                      <span>Earth (0)</span>
+                      <span>Moon (1.0 LD)</span>
+                      <span>{scaleMaxLd.toFixed(1)} LD</span>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 

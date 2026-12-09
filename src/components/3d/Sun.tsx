@@ -20,6 +20,29 @@ export const Sun: React.FC<{
     return tex;
   }, []);
 
+  // Soft radial solar corona sprite texture
+  const coronaSpriteTex = useMemo(() => {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const half = size / 2;
+      const g = ctx.createRadialGradient(half, half, 0, half, half, half);
+      g.addColorStop(0, 'rgba(255, 247, 237, 0.95)');
+      g.addColorStop(0.18, 'rgba(253, 186, 116, 0.55)');
+      g.addColorStop(0.42, 'rgba(249, 115, 22, 0.18)');
+      g.addColorStop(0.75, 'rgba(234, 88, 12, 0.04)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
   useFrame((_, delta) => {
     if (sunCoreRef.current) {
       sunCoreRef.current.rotation.y += delta * 0.06;
@@ -93,6 +116,17 @@ export const Sun: React.FC<{
             side={THREE.DoubleSide}
           />
         </mesh>
+
+        {/* Soft Volumetric Corona Halo Sprite */}
+        <sprite scale={[14, 14, 1]}>
+          <spriteMaterial
+            map={coronaSpriteTex}
+            transparent
+            opacity={0.75}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </sprite>
       </group>
 
       {/* Sun Label Tag */}
