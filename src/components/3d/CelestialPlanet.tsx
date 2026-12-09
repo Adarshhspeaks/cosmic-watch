@@ -232,8 +232,8 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
                   />
                 </mesh>
 
-                {/* Moon Small Label */}
-                {showLabels && (
+                {/* Moon Small Label (only shown when parent planet is selected) */}
+                {showLabels && isSelected && (
                   <Html
                     position={[0, moon.radius + 0.3, 0]}
                     center
@@ -241,15 +241,14 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
                     style={{
                       pointerEvents: 'none',
                       userSelect: 'none',
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: '7.5px',
+                      fontFamily: "'Space Grotesk', sans-serif",
+                      fontSize: '8.5px',
                       color: moon.color,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
+                      letterSpacing: '0.04em',
                       whiteSpace: 'nowrap'
                     }}
                   >
-                    <div className="px-1 py-0.2 rounded bg-black/75 border border-white/10 opacity-70">
+                    <div className="px-1.5 py-0.5 rounded-full bg-slate-950/80 border border-white/15 text-slate-200">
                       {moon.name}
                     </div>
                   </Html>
@@ -269,32 +268,23 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
             style={{
               pointerEvents: 'none',
               userSelect: 'none',
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: isSelected ? '11px' : '9.5px',
-              color: planet.color,
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-              whiteSpace: 'nowrap',
-              textShadow: `0 0 8px ${planet.color}`
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: isSelected ? '11px' : '10px',
+              whiteSpace: 'nowrap'
             }}
           >
             <div
-              className={`flex items-center gap-1.5 px-2 py-0.5 rounded border transition-all ${
+              className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border backdrop-blur-md transition-all ${
                 isSelected
-                  ? 'bg-black/90 text-white border-cyan-400 shadow-[0_0_15px_rgba(0,240,255,0.6)] scale-110'
-                  : 'bg-black/75 text-slate-200 border-white/15'
+                  ? 'bg-slate-950/90 text-white border-sky-400/60 shadow-lg scale-105'
+                  : 'bg-slate-950/70 text-slate-200 border-white/15'
               }`}
             >
               <span
                 className="w-1.5 h-1.5 rounded-full inline-block"
-                style={{ backgroundColor: planet.color, boxShadow: `0 0 6px ${planet.color}` }}
+                style={{ backgroundColor: planet.color }}
               />
-              <span className="font-bold">{planet.name}</span>
-              {moons.length > 0 && (
-                <span className="text-[8px] text-cyan-300 font-mono opacity-80">
-                  [{moons.length} {moons.length === 1 ? 'MOON' : 'MOONS'}]
-                </span>
-              )}
+              <span className="font-medium">{planet.name}</span>
             </div>
           </Html>
         )}

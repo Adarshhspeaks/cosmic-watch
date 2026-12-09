@@ -14,76 +14,91 @@ import { SizeComparisonModal } from './components/hud/SizeComparisonModal';
 import { WatchlistModal } from './components/hud/WatchlistModal';
 import { AlertBanner } from './components/hud/AlertBanner';
 import { TelemetryLegend } from './components/hud/TelemetryLegend';
-import { Radio } from 'lucide-react';
+import { Orbit } from 'lucide-react';
 
 const MainDashboard: React.FC = () => {
-  const { loading, isSizeModalOpen, closeSizeModal } = useAsteroid();
+  const { loading, isSizeModalOpen, closeSizeModal, selectedAsteroid } = useAsteroid();
 
   return (
-    <div className="relative w-full h-full min-h-screen bg-[#030712] overflow-hidden">
+    <div className="relative w-full h-full min-h-screen bg-[#02050d] overflow-hidden">
       {/* 3D WebGL Heliocentric Space Scene */}
       <SpaceScene />
 
-      {/* Subtle NASA HUD Scanlines Overlay */}
-      <div className="hud-scanlines fixed inset-0 pointer-events-none z-10" />
+      {/* Subtle Atmospheric Edge Vignette */}
+      <div className="space-vignette fixed inset-0 z-10" />
 
       {/* Loading Overlay */}
       {loading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm pointer-events-none">
-          <div className="hud-panel p-6 rounded-xl text-center space-y-3 border border-cyan-500/40 shadow-2xl">
-            <div className="relative flex items-center justify-center w-12 h-12 mx-auto rounded-full bg-cyan-500/10 border border-cyan-400/50">
-              <Radio className="w-6 h-6 text-cyan-400 animate-spin" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#02050d]/85 backdrop-blur-md pointer-events-none">
+          <div className="hud-panel px-7 py-5 rounded-2xl text-center space-y-3 max-w-sm mx-4">
+            <div className="relative flex items-center justify-center w-11 h-11 mx-auto rounded-full bg-sky-500/10 border border-sky-400/30">
+              <Orbit className="w-5 h-5 text-sky-400 animate-spin" style={{ animationDuration: '3s' }} />
             </div>
             <div>
-              <h3 className="text-sm font-bold tracking-widest text-white uppercase font-display-hud glow-cyan">
-                INITIALIZING SOLAR SYSTEM & ORBITS
+              <h3 className="text-sm font-semibold tracking-wide text-white">
+                Initializing Solar System
               </h3>
-              <p className="text-xs font-mono-hud text-slate-400 mt-1">
-                COMPUTING KEPLERIAN EPHEMERIDES, PLANETARY MOONS & ASTEROID BELTS...
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                Computing Keplerian ephemerides, planetary moons &amp; NEO trajectories…
               </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* 7-Day Approach Alert Banner */}
-      <AlertBanner />
+      {/* Zero-Overlap Responsive HUD Shell */}
+      <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4 gap-2.5">
+        {/* TOP AREA: Command Bar + Category Filter + Alerts */}
+        <div className="flex-none flex flex-col items-center gap-2">
+          <TopNav />
+          <CategoryTabs />
+          <AlertBanner />
+        </div>
 
-      {/* Top Navigation & Telemetry Bar */}
-      <TopNav />
+        {/* MIDDLE AREA: Left Sidebar/Dossier — Open 3D Viewport — Right Celestial Drawer */}
+        <div className="flex-1 min-h-0 flex items-stretch justify-between gap-3">
+          {/* Left Column */}
+          <div className="flex flex-col justify-between gap-2.5 min-h-0 w-full max-w-[360px] pointer-events-none">
+            {selectedAsteroid ? (
+              <AsteroidEyesCard />
+            ) : (
+              <>
+                <FilterControls />
+                <ApproachCarousel />
+              </>
+            )}
+          </div>
 
-      {/* Top Sub-header Mission Category Filter Tabs */}
-      <CategoryTabs />
+          {/* Center 3D Space Viewport */}
+          <div className="hidden md:block flex-1" />
 
-      {/* Solar System Fast-Navigation & Visualization Bar */}
-      <SolarSystemBar />
+          {/* Right Column: Celestial Body Drawer */}
+          <div className="flex items-stretch justify-end min-h-0 pointer-events-none">
+            <CelestialDrawer />
+          </div>
+        </div>
 
-      {/* Bottom Left "Next 5 Close Approaches" Ticker Carousel */}
-      <ApproachCarousel />
+        {/* BOTTOM AREA: Unified Solar System & Time Dock + Legend */}
+        <div className="flex-none flex items-end justify-between gap-3">
+          <div className="hidden lg:block w-10 shrink-0" />
 
-      {/* Bottom Center Interactive NASA Eyes Time Scrubber */}
-      <TimeScrubber />
+          <div className="flex-1 flex flex-col items-center gap-2 min-w-0">
+            <SolarSystemBar />
+            <TimeScrubber />
+          </div>
 
-      {/* Sensor & Search Filter Controls (collapsible) */}
-      <FilterControls />
+          <div className="flex-none">
+            <TelemetryLegend />
+          </div>
+        </div>
+      </div>
 
-      {/* NASA Eyes on Asteroids Floating Left Dossier Card */}
-      <AsteroidEyesCard />
-
-      {/* Right Planetary & Moon Celestial Dossier Drawer */}
-      <CelestialDrawer />
-
-      {/* Size Comparison Tool Modal */}
+      {/* Modals */}
       <SizeComparisonModal
         isOpen={isSizeModalOpen}
         onClose={closeSizeModal}
       />
-
-      {/* Watchlist Modal */}
       <WatchlistModal />
-
-      {/* Bottom Right Legend & Navigation Guide */}
-      <TelemetryLegend />
     </div>
   );
 };

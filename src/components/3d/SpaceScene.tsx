@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stars } from '@react-three/drei';
 import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import * as THREE from 'three';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { Sun } from './Sun';
 import { Earth } from './Earth';
@@ -31,17 +32,23 @@ export const SpaceScene: React.FC = () => {
   } = useAsteroid();
 
   return (
-    <div className="w-full h-full absolute inset-0 bg-[#030712] overflow-hidden select-none">
+    <div className="w-full h-full absolute inset-0 bg-[#02050d] overflow-hidden select-none">
       <Canvas
         camera={{ position: [0, 58, 88], fov: 45, near: 0.1, far: 3500 }}
-        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+        gl={{
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.08
+        }}
         onPointerMissed={() => {
           selectAsteroid(null);
           selectCelestialBody(null);
           selectMoon(null);
         }}
       >
-        <color attach="background" args={['#030712']} />
+        <color attach="background" args={['#02050d']} />
 
         {/* Global Space Lighting */}
         <ambientLight intensity={0.28} color="#e2e8f0" />

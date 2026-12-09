@@ -344,15 +344,12 @@ export const AsteroidBelts: React.FC<AsteroidBeltsProps> = ({
                 style={{
                   pointerEvents: 'none',
                   userSelect: 'none',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: '8px',
-                  color: ast.color,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  fontSize: '9px',
                   whiteSpace: 'nowrap'
                 }}
               >
-                <div className="px-1.5 py-0.5 rounded bg-black/80 border border-amber-500/30 text-amber-300 font-semibold shadow-[0_0_6px_rgba(217,119,6,0.5)]">
+                <div className="px-2 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/25 text-amber-200/90 font-medium backdrop-blur-sm">
                   {ast.name.split(' ')[1] || ast.name}
                 </div>
               </Html>

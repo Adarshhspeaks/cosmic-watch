@@ -21,16 +21,16 @@ export const AsteroidOrbit: React.FC<AsteroidOrbitProps> = ({
     const vectors = points.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
     const geo = new THREE.BufferGeometry().setFromPoints(vectors);
 
-    let color = isHazardous ? '#ff3366' : '#00f0ff';
-    let opacity = 0.22;
+    let color = isHazardous ? '#f43f5e' : '#38bdf8';
+    let opacity = 0.08;
     let linewidth = 1;
 
     if (isSelected) {
       color = '#ffffff';
-      opacity = 0.85;
+      opacity = 0.9;
       linewidth = 2.5;
     } else if (isHovered) {
-      color = isHazardous ? '#ff5c8a' : '#5ce1e6';
+      color = isHazardous ? '#fb7185' : '#7dd3fc';
       opacity = 0.65;
       linewidth = 1.8;
     }

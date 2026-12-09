@@ -162,7 +162,7 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
   const liveDistKm = calculateDistanceKm(curPos, earthPos);
   const liveDistLD = (liveDistKm / 384400).toFixed(1);
 
-  const baseColor = isHazardous ? '#ff3366' : isMission ? '#a855f7' : '#00f0ff';
+  const baseColor = isHazardous ? '#f43f5e' : isMission ? '#a78bfa' : '#38bdf8';
 
   return (
     <group
@@ -254,28 +254,32 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
           className="pointer-events-none select-none whitespace-nowrap"
         >
           <div
-            className={`px-2.5 py-1.5 rounded-lg border backdrop-blur-md font-mono text-[11px] shadow-2xl transition-all ${
+            className={`px-3 py-2 rounded-xl border backdrop-blur-xl text-[11px] shadow-2xl transition-all ${
               isHazardous
-                ? 'bg-red-950/90 border-red-500/60 text-red-200'
-                : 'bg-black/90 border-cyan-400/60 text-cyan-200'
+                ? 'bg-slate-950/90 border-rose-500/45 text-rose-100'
+                : 'bg-slate-950/90 border-white/15 text-slate-200'
             }`}
           >
-            <div className="flex items-center gap-1.5 font-bold">
+            <div className="flex items-center gap-1.5 font-semibold">
               <span
-                className="w-2 h-2 rounded-full animate-ping inline-block"
+                className="w-2 h-2 rounded-full inline-block"
                 style={{ backgroundColor: baseColor }}
               />
               <span className="text-white text-xs">{asteroid.name.replace(/[()]/g, '')}</span>
               {isHazardous && (
-                <span className="text-[9px] px-1 py-0.2 rounded bg-red-500/30 text-red-300 font-bold">
+                <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono-hud font-semibold">
                   PHA
                 </span>
               )}
             </div>
 
-            <div className="text-[10px] opacity-85 mt-0.5 space-y-0.5">
-              <div>DIST TO EARTH: <strong className="text-white">{liveDistLD} LD</strong> ({Math.round(liveDistKm).toLocaleString()} km)</div>
-              <div>ORBIT PERIOD: <strong className="text-white">{Math.round(asteroid.computedOrbit?.periodDays || 365)} d</strong></div>
+            <div className="text-[10px] font-mono-hud text-slate-400 mt-1 space-y-0.5">
+              <div>
+                Earth dist: <strong className="text-slate-100">{liveDistLD} LD</strong> ({Math.round(liveDistKm).toLocaleString()} km)
+              </div>
+              <div>
+                Period: <strong className="text-slate-100">{Math.round(asteroid.computedOrbit?.periodDays || 365)} d</strong>
+              </div>
             </div>
           </div>
         </Html>

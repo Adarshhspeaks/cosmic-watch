@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   AlertTriangle,
@@ -13,12 +14,12 @@ import { soundFx } from '../../services/soundEffects';
 export const CategoryTabs: React.FC = () => {
   const { selectedCategory, setSelectedCategory } = useAsteroid();
 
-  const categories: { id: AsteroidCategory; label: string; icon: React.ReactNode; color: string }[] = [
-    { id: 'all', label: 'ALL NEOS', icon: <Globe className="w-3 h-3" />, color: 'cyan' },
-    { id: 'approaches', label: 'CLOSE APPROACHES', icon: <Sparkles className="w-3 h-3" />, color: 'cyan' },
-    { id: 'hazardous', label: 'HAZARDOUS (PHA)', icon: <AlertTriangle className="w-3 h-3" />, color: 'red' },
-    { id: 'famous', label: 'FAMOUS ASTEROIDS', icon: <Star className="w-3 h-3" />, color: 'amber' },
-    { id: 'missions', label: 'SPACECRAFT MISSIONS', icon: <Rocket className="w-3 h-3" />, color: 'purple' }
+  const categories: { id: AsteroidCategory; label: string; icon: React.ReactNode; activeAccent: string }[] = [
+    { id: 'all', label: 'All NEOs', icon: <Globe className="w-3.5 h-3.5" />, activeAccent: 'text-sky-300' },
+    { id: 'approaches', label: 'Approaches', icon: <Sparkles className="w-3.5 h-3.5" />, activeAccent: 'text-sky-300' },
+    { id: 'hazardous', label: 'Hazardous', icon: <AlertTriangle className="w-3.5 h-3.5" />, activeAccent: 'text-rose-300' },
+    { id: 'famous', label: 'Famous', icon: <Star className="w-3.5 h-3.5" />, activeAccent: 'text-amber-300' },
+    { id: 'missions', label: 'Missions', icon: <Rocket className="w-3.5 h-3.5" />, activeAccent: 'text-violet-300' }
   ];
 
   const handleSelect = (cat: AsteroidCategory) => {
@@ -27,8 +28,8 @@ export const CategoryTabs: React.FC = () => {
   };
 
   return (
-    <div className="fixed top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none w-full max-w-2xl px-3">
-      <div className="hud-panel p-1.5 rounded-xl pointer-events-auto border border-cyan-500/25 shadow-xl backdrop-blur-md flex items-center justify-between gap-1 text-xs font-space-hud overflow-x-auto scrollbar-none">
+    <nav className="pointer-events-auto max-w-full">
+      <div className="hud-panel p-1 rounded-full flex items-center gap-0.5 text-xs overflow-x-auto scrollbar-none">
         {categories.map((cat) => {
           const isActive = selectedCategory === cat.id;
 
@@ -36,24 +37,25 @@ export const CategoryTabs: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => handleSelect(cat.id)}
-              className={`flex-1 min-w-fit px-3 py-1.5 rounded-lg flex items-center justify-center gap-1.5 transition-all font-bold tracking-wide uppercase ${
-                isActive
-                  ? cat.color === 'red'
-                    ? 'bg-red-500 text-black shadow-[0_0_10px_#ff3366]'
-                    : cat.color === 'purple'
-                    ? 'bg-purple-500 text-black shadow-[0_0_10px_#a855f7]'
-                    : cat.color === 'amber'
-                    ? 'bg-amber-400 text-black shadow-[0_0_10px_#f59e0b]'
-                    : 'bg-cyan-400 text-black shadow-[0_0_10px_#00f0ff]'
-                  : 'text-slate-400 hover:text-white hover:bg-white/5'
+              className={`relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors ${
+                isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              {cat.icon}
-              <span>{cat.label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId="categoryTabPill"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-full bg-white/12 border border-white/15"
+                />
+              )}
+              <span className={`relative z-10 ${isActive ? cat.activeAccent : ''}`}>
+                {cat.icon}
+              </span>
+              <span className="relative z-10">{cat.label}</span>
             </button>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 };

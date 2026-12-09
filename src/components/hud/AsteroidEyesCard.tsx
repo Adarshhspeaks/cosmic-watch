@@ -11,7 +11,8 @@ import {
   Orbit,
   Calendar,
   Activity,
-  Compass
+  Compass,
+  X
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
@@ -45,20 +46,17 @@ export const AsteroidEyesCard: React.FC = () => {
   const velKms = parseFloat(approach?.relative_velocity?.kilometers_per_second || '0');
   const velocities = formatVelocity(velKms);
 
-  // Size comparison benchmark
-  let sizeComparison = '~10m (Bus Scale)';
-  if (avgDiaMeters > 2000) sizeComparison = '>2 km (Mountain Peak)';
-  else if (avgDiaMeters > 800) sizeComparison = '~800m (Burj Khalifa Scale)';
-  else if (avgDiaMeters > 300) sizeComparison = '~300m (Eiffel Tower Scale)';
-  else if (avgDiaMeters > 90) sizeComparison = '~93m (Statue of Liberty Scale)';
-  else if (avgDiaMeters > 50) sizeComparison = '~70m (Boeing 747 Scale)';
+  let sizeComparison = '~10m (Bus scale)';
+  if (avgDiaMeters > 2000) sizeComparison = '>2 km (Mountain peak)';
+  else if (avgDiaMeters > 800) sizeComparison = '~800m (Burj Khalifa scale)';
+  else if (avgDiaMeters > 300) sizeComparison = '~300m (Eiffel Tower scale)';
+  else if (avgDiaMeters > 90) sizeComparison = '~93m (Statue of Liberty scale)';
+  else if (avgDiaMeters > 50) sizeComparison = '~70m (Boeing 747 scale)';
 
-  // Build storytelling slides for "Essential stats" tab (NASA Eyes on Asteroids style)
   const slides = useMemo(() => {
     if (!selectedAsteroid) return [];
     const list = [];
 
-    // Slide 1: Discovery & Mission
     let discoveryText = `Tracked by NASA Jet Propulsion Laboratory Center for Near-Earth Object Studies (CNEOS).`;
     if (selectedAsteroid.id === '99942') {
       discoveryText = 'Discovered on June 19, 2004 at the Kitt Peak National Observatory in Arizona by Roy A. Tucker, David J. Tholen, and Fabrizio Bernardi.';
@@ -75,37 +73,34 @@ export const AsteroidEyesCard: React.FC = () => {
     list.push({
       title: 'Discovery & Origin',
       content: discoveryText,
-      tag: selectedAsteroid.category ? selectedAsteroid.category.toUpperCase() : 'NEAR-EARTH OBJECT'
+      tag: selectedAsteroid.category ? selectedAsteroid.category : 'Near-Earth Object'
     });
 
-    // Slide 2: Physical Size & Dimensions
     let sizeText = `Estimated diameter between ${Math.round(minDiaMeters)} and ${Math.round(maxDiaMeters)} meters (${Math.round(minDiaMeters * 3.28)}–${Math.round(maxDiaMeters * 3.28)} ft).`;
     if (avgDiaMeters > 0) {
-      sizeText += ` This object is comparable in size to ${sizeComparison}.`;
+      sizeText += ` Comparable in scale to ${sizeComparison}.`;
     }
     list.push({
-      title: 'Physical Size & Geometry',
+      title: 'Physical Size',
       content: sizeText,
-      tag: `${avgDiaMeters > 0 ? avgDiaMeters : '—'} METERS`
+      tag: `${avgDiaMeters > 0 ? avgDiaMeters : '—'} m avg`
     });
 
-    // Slide 3: Mission & Exploration
     if (selectedAsteroid.missionDescription || selectedAsteroid.missionName) {
       list.push({
         title: selectedAsteroid.missionName || 'Spacecraft Exploration',
         content: selectedAsteroid.missionDescription || 'Target of dedicated planetary defense and exploration missions.',
-        tag: 'MISSION TARGET'
+        tag: 'Mission Target'
       });
     }
 
-    // Slide 4: Planetary Defense & Hazard Status
-    let hazardText = isHazardous
-      ? 'Classified as a Potentially Hazardous Asteroid (PHA) due to its size (>140m) and its orbit bringing it within 0.05 AU (7.48 million km) of Earth.'
+    const hazardText = isHazardous
+      ? 'Classified as a Potentially Hazardous Asteroid (PHA) due to its size (>140m) and an orbit bringing it within 0.05 AU (7.48 million km) of Earth.'
       : 'Currently classified as non-hazardous with zero significant Earth impact probability over the next 100+ years.';
     list.push({
-      title: 'Planetary Defense Assessment',
+      title: 'Planetary Defense',
       content: hazardText,
-      tag: isHazardous ? 'POTENTIALLY HAZARDOUS' : 'NOMINAL SAFE'
+      tag: isHazardous ? 'PHA Alert' : 'Nominal Safe'
     });
 
     return list;
@@ -138,291 +133,264 @@ export const AsteroidEyesCard: React.FC = () => {
   };
 
   return (
-    <div className="fixed top-16 left-4 z-40 max-w-sm sm:max-w-md w-full pointer-events-auto select-none">
-      {/* Top "‹ See all asteroids" Navigation Breadcrumb */}
+    <div className="pointer-events-auto w-full sm:w-[360px] max-h-full flex flex-col min-h-0">
+      {/* Breadcrumb Back Pill */}
       <motion.button
-        initial={{ opacity: 0, x: -10 }}
+        initial={{ opacity: 0, x: -8 }}
         animate={{ opacity: 1, x: 0 }}
         onClick={resetCamera}
-        className="flex items-center gap-1.5 px-3.5 py-1.5 mb-3 rounded-full bg-black/70 hover:bg-black/90 text-slate-200 hover:text-white border border-white/15 hover:border-cyan-400/60 backdrop-blur-md text-xs font-space-hud transition-all group shadow-xl"
+        className="self-start flex items-center gap-1.5 px-3 py-1.5 mb-2 rounded-full hud-panel text-slate-300 hover:text-white text-xs font-medium transition-colors group shrink-0"
       >
-        <ChevronLeft className="w-4 h-4 text-cyan-400 group-hover:-translate-x-0.5 transition-transform" />
-        <span className="font-semibold tracking-wide">See all asteroids</span>
+        <ChevronLeft className="w-3.5 h-3.5 text-sky-400 group-hover:-translate-x-0.5 transition-transform" />
+        <span>All asteroids</span>
       </motion.button>
 
-      {/* Main NASA Eyes Floating Card */}
+      {/* Main Dossier Card */}
       <motion.div
-        initial={{ opacity: 0, y: 15, scale: 0.98 }}
+        initial={{ opacity: 0, y: 10, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 15, scale: 0.98 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 240 }}
-        className="bg-[#080d14]/94 border border-white/15 rounded-2xl backdrop-blur-2xl p-5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] text-white overflow-hidden relative"
+        exit={{ opacity: 0, y: 10, scale: 0.98 }}
+        transition={{ type: 'spring', damping: 26, stiffness: 260 }}
+        className={`rounded-2xl p-4 sm:p-5 text-white relative flex flex-col min-h-0 overflow-hidden ${
+          isHazardous ? 'hud-panel-hazard' : 'hud-panel'
+        }`}
       >
-        {/* Subtle NASA Ambient Glow Accent */}
+        {/* Top Accent Hairline */}
         <div
-          className={`absolute top-0 left-0 right-0 h-[2px] ${
+          className={`absolute top-0 left-6 right-6 h-px ${
             isHazardous
-              ? 'bg-gradient-to-r from-red-500/0 via-red-500 to-red-500/0'
-              : 'bg-gradient-to-r from-cyan-500/0 via-cyan-400 to-cyan-500/0'
+              ? 'bg-gradient-to-r from-transparent via-rose-400/70 to-transparent'
+              : 'bg-gradient-to-r from-transparent via-sky-400/60 to-transparent'
           }`}
         />
 
-        {/* Card Header: Hexagon Icon + Asteroid Name + Close Button */}
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 mb-3.5 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center border shadow-inner ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
                 isHazardous
-                  ? 'bg-red-950/40 border-red-500/40 text-red-400'
-                  : 'bg-cyan-950/40 border-cyan-400/30 text-cyan-300'
+                  ? 'bg-rose-500/10 border-rose-400/30 text-rose-400'
+                  : 'bg-sky-500/10 border-sky-400/25 text-sky-300'
               }`}
             >
-              <Orbit className="w-5 h-5 animate-spin" style={{ animationDuration: '24s' }} />
+              <Orbit className="w-4 h-4" />
             </div>
 
-            <div>
-              <h2 className="text-xl font-bold text-white tracking-wide font-display-hud leading-tight">
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-white leading-tight truncate">
                 {selectedAsteroid.name.replace(/[()]/g, '')}
               </h2>
-              <div className="flex items-center gap-2 mt-0.5 text-xs font-mono-hud text-slate-400">
-                <span>ID: {selectedAsteroid.id}</span>
-                <span>•</span>
-                <span className="flex items-center gap-1">
-                  {isHazardous ? (
-                    <span className="text-red-400 flex items-center gap-1 font-semibold">
-                      <ShieldAlert className="w-3 h-3 text-red-400" />
-                      HAZARDOUS (PHA)
-                    </span>
-                  ) : (
-                    <span className="text-emerald-400 flex items-center gap-1 font-medium">
-                      <ShieldCheck className="w-3 h-3" />
-                      NON-HAZARDOUS
-                    </span>
-                  )}
-                </span>
+              <div className="flex items-center gap-2 mt-0.5 text-[11px] font-mono-hud text-slate-400">
+                <span>ID {selectedAsteroid.id}</span>
+                <span>·</span>
+                {isHazardous ? (
+                  <span className="text-rose-400 flex items-center gap-1 font-medium font-sans-hud">
+                    <ShieldAlert className="w-3 h-3" />
+                    Hazardous
+                  </span>
+                ) : (
+                  <span className="text-emerald-400 flex items-center gap-1 font-medium font-sans-hud">
+                    <ShieldCheck className="w-3 h-3" />
+                    Nominal
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
           <button
             onClick={() => selectAsteroid(null)}
-            title="Deselect Asteroid"
-            className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white border border-white/10 transition-colors"
+            title="Close dossier"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Sub-Navigation Tabs (NASA Eyes style) */}
-        <div className="flex items-center gap-6 border-b border-white/10 text-xs font-space-hud pb-2.5 mb-4">
-          <button
-            onClick={() => {
-              soundFx.playBlip(700);
-              setActiveTab('stats');
-            }}
-            className={`relative font-semibold tracking-wide transition-colors ${
-              activeTab === 'stats' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <span>Essential stats</span>
-            {activeTab === 'stats' && (
-              <motion.div
-                layoutId="activeTabUnderline"
-                className="absolute -bottom-[11px] left-0 right-0 h-[2px] bg-cyan-400 shadow-[0_0_8px_#00f0ff]"
-              />
-            )}
-          </button>
-
-          <button
-            onClick={() => {
-              soundFx.playBlip(700);
-              setActiveTab('orbit');
-            }}
-            className={`relative font-semibold tracking-wide transition-colors ${
-              activeTab === 'orbit' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <span>Orbital path</span>
-            {activeTab === 'orbit' && (
-              <motion.div
-                layoutId="activeTabUnderline"
-                className="absolute -bottom-[11px] left-0 right-0 h-[2px] bg-cyan-400 shadow-[0_0_8px_#00f0ff]"
-              />
-            )}
-          </button>
-
-          <button
-            onClick={() => {
-              soundFx.playBlip(700);
-              setActiveTab('approach');
-            }}
-            className={`relative font-semibold tracking-wide transition-colors ${
-              activeTab === 'approach' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <span>Close approach</span>
-            {activeTab === 'approach' && (
-              <motion.div
-                layoutId="activeTabUnderline"
-                className="absolute -bottom-[11px] left-0 right-0 h-[2px] bg-cyan-400 shadow-[0_0_8px_#00f0ff]"
-              />
-            )}
-          </button>
+        {/* Sub-Navigation Tabs */}
+        <div className="flex items-center gap-5 border-b border-white/10 text-xs pb-2.5 mb-3.5 shrink-0">
+          {(
+            [
+              { id: 'stats', label: 'Overview' },
+              { id: 'orbit', label: 'Orbital Path' },
+              { id: 'approach', label: 'Close Approach' }
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => {
+                soundFx.playBlip(700);
+                setActiveTab(tab.id);
+              }}
+              className={`relative font-medium transition-colors ${
+                activeTab === tab.id ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {activeTab === tab.id && (
+                <motion.div
+                  layoutId="activeTabUnderline"
+                  className="absolute -bottom-[11px] left-0 right-0 h-0.5 bg-sky-400 rounded-full"
+                />
+              )}
+            </button>
+          ))}
         </div>
 
-        {/* TAB 1: Essential stats (Carousel Story Slides) */}
-        {activeTab === 'stats' && (
-          <div className="space-y-4">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={slideIndex}
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                transition={{ duration: 0.18 }}
-                className="min-h-[110px] space-y-2.5"
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-white tracking-wider font-display-hud">
-                    {slides[slideIndex]?.title}
-                  </h3>
-                  <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono-hud font-semibold">
-                    {slides[slideIndex]?.tag}
+        {/* Scrollable Tab Body */}
+        <div className="flex-1 overflow-y-auto min-h-0 pr-0.5">
+          {activeTab === 'stats' && (
+            <div className="space-y-3">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={slideIndex}
+                  initial={{ opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  transition={{ duration: 0.16 }}
+                  className="min-h-[96px] space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-white">
+                      {slides[slideIndex]?.title}
+                    </h3>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 text-sky-300 font-medium capitalize">
+                      {slides[slideIndex]?.tag}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {slides[slideIndex]?.content}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Pagination */}
+              <div className="flex items-center justify-between pt-2.5 border-t border-white/10">
+                <div className="flex items-center gap-1.5">
+                  {slides.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => {
+                        soundFx.playBlip(650);
+                        setSlideIndex(i);
+                      }}
+                      className={`h-1.5 rounded-full transition-all ${
+                        slideIndex === i ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/20 hover:bg-white/40'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={handlePrevSlide}
+                    className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white border border-white/10 transition-colors"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={handleNextSlide}
+                    className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white border border-white/10 transition-colors"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'orbit' && (
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                  <span className="block text-[11px] text-slate-400">Semi-Major Axis</span>
+                  <span className="text-sm font-semibold text-sky-300 font-mono-hud mt-0.5 block">
+                    {orbitalData?.semi_major_axis ? `${parseFloat(orbitalData.semi_major_axis).toFixed(3)} AU` : '1.150 AU'}
                   </span>
                 </div>
-                <p className="text-[13px] text-slate-200 leading-relaxed font-sans-hud font-normal">
-                  {slides[slideIndex]?.content}
-                </p>
-              </motion.div>
-            </AnimatePresence>
 
-            {/* Dot Pagination Controls (NASA Eyes Style) */}
-            <div className="flex items-center justify-between pt-2.5 border-t border-white/10">
-              <div className="flex items-center gap-1.5">
-                {slides.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => {
-                      soundFx.playBlip(650);
-                      setSlideIndex(i);
-                    }}
-                    className={`h-2 rounded-full transition-all ${
-                      slideIndex === i ? 'w-5 bg-cyan-400 shadow-[0_0_8px_#00f0ff]' : 'w-2 bg-white/25 hover:bg-white/50'
-                    }`}
-                  />
-                ))}
+                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                  <span className="block text-[11px] text-slate-400">Eccentricity</span>
+                  <span className="text-sm font-semibold text-amber-300 font-mono-hud mt-0.5 block">
+                    {orbitalData?.eccentricity ? parseFloat(orbitalData.eccentricity).toFixed(3) : '0.191'}
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                  <span className="block text-[11px] text-slate-400">Inclination</span>
+                  <span className="text-sm font-semibold text-white font-mono-hud mt-0.5 block">
+                    {orbitalData?.inclination ? `${parseFloat(orbitalData.inclination).toFixed(2)}°` : '3.33°'}
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                  <span className="block text-[11px] text-slate-400">Orbital Period</span>
+                  <span className="text-sm font-semibold text-white font-mono-hud mt-0.5 block">
+                    {orbitalData?.orbital_period ? `${Math.round(parseFloat(orbitalData.orbital_period))} d` : '323 d'}
+                  </span>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handlePrevSlide}
-                  className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white border border-white/10"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={handleNextSlide}
-                  className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white border border-white/10"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: Orbital path (Keplerian Elements) */}
-        {activeTab === 'orbit' && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-                <span className="block text-[10px] text-slate-400 uppercase font-space-hud font-bold tracking-wider">SEMI-MAJOR AXIS (a)</span>
-                <span className="text-base font-bold text-cyan-300 font-mono-hud mt-0.5 block">
-                  {orbitalData?.semi_major_axis ? `${parseFloat(orbitalData.semi_major_axis).toFixed(3)} AU` : '1.15 AU'}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-                <span className="block text-[10px] text-slate-400 uppercase font-space-hud font-bold tracking-wider">ECCENTRICITY (e)</span>
-                <span className="text-base font-bold text-amber-300 font-mono-hud mt-0.5 block">
-                  {orbitalData?.eccentricity ? parseFloat(orbitalData.eccentricity).toFixed(3) : '0.191'}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-                <span className="block text-[10px] text-slate-400 uppercase font-space-hud font-bold tracking-wider">INCLINATION (i)</span>
-                <span className="text-base font-bold text-slate-100 font-mono-hud mt-0.5 block">
-                  {orbitalData?.inclination ? `${parseFloat(orbitalData.inclination).toFixed(2)}°` : '3.33°'}
-                </span>
-              </div>
-
-              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-                <span className="block text-[10px] text-slate-400 uppercase font-space-hud font-bold tracking-wider">ORBITAL PERIOD</span>
-                <span className="text-base font-bold text-slate-100 font-mono-hud mt-0.5 block">
-                  {orbitalData?.orbital_period ? `${Math.round(parseFloat(orbitalData.orbital_period))} days` : '323 days'}
+              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-between text-xs">
+                <span className="text-slate-400">Perihelion / Aphelion</span>
+                <span className="font-semibold text-white font-mono-hud">
+                  {orbitalData?.perihelion_distance ? parseFloat(orbitalData.perihelion_distance).toFixed(2) : '0.75'} /{' '}
+                  {orbitalData?.aphelion_distance ? parseFloat(orbitalData.aphelion_distance).toFixed(2) : '1.10'} AU
                 </span>
               </div>
             </div>
+          )}
 
-            <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-between text-xs font-space-hud">
-              <span className="text-slate-400 font-semibold tracking-wide">PERIHELION / APHELION</span>
-              <span className="font-bold text-white font-mono-hud text-xs">
-                {orbitalData?.perihelion_distance ? parseFloat(orbitalData.perihelion_distance).toFixed(3) : '0.75'} /{' '}
-                {orbitalData?.aphelion_distance ? parseFloat(orbitalData.aphelion_distance).toFixed(3) : '1.10'} AU
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: Close approach */}
-        {activeTab === 'approach' && (
-          <div className="space-y-3">
-            <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300 flex items-center gap-2 font-space-hud text-xs font-semibold">
-                  <Calendar className="w-4 h-4 text-cyan-400" />
-                  DATE OF FLYBY
+          {activeTab === 'approach' && (
+            <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400 flex items-center gap-2">
+                  <Calendar className="w-3.5 h-3.5 text-sky-400" />
+                  Flyby Date
                 </span>
-                <span className="font-bold text-white font-mono-hud text-sm">
+                <span className="font-semibold text-white font-mono-hud">
                   {approach?.close_approach_date || '2029-04-13'}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300 flex items-center gap-2 font-space-hud text-xs font-semibold">
-                  <Activity className="w-4 h-4 text-cyan-400" />
-                  MISS DISTANCE
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400 flex items-center gap-2">
+                  <Activity className="w-3.5 h-3.5 text-sky-400" />
+                  Miss Distance
                 </span>
-                <span className="font-bold text-amber-300 font-mono-hud text-sm">
-                  {missDistances.ldStr} <span className="text-slate-400 text-xs font-normal">({missDistances.kmStr})</span>
+                <span className="font-semibold text-amber-300 font-mono-hud text-right">
+                  {missDistances.ldStr}{' '}
+                  <span className="text-slate-400 text-[11px] font-normal">({missDistances.kmStr})</span>
                 </span>
               </div>
 
-              <div className="flex items-center justify-between">
-                <span className="text-slate-300 flex items-center gap-2 font-space-hud text-xs font-semibold">
-                  <Compass className="w-4 h-4 text-cyan-400" />
-                  RELATIVE SPEED
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400 flex items-center gap-2">
+                  <Compass className="w-3.5 h-3.5 text-sky-400" />
+                  Relative Speed
                 </span>
-                <span className="font-bold text-cyan-300 font-mono-hud text-sm">
-                  {velocities.kmS} <span className="text-slate-400 text-xs font-normal">({velocities.kmH})</span>
+                <span className="font-semibold text-sky-300 font-mono-hud text-right">
+                  {velocities.kmS}{' '}
+                  <span className="text-slate-400 text-[11px] font-normal">({velocities.kmH})</span>
                 </span>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Bottom Interactive Actions Bar */}
-        <div className="flex items-center gap-2 pt-4 mt-3 border-t border-white/10">
+        {/* Bottom Actions */}
+        <div className="flex items-center gap-2 pt-3.5 mt-3.5 border-t border-white/10 shrink-0">
           <button
             onClick={handleWatchToggle}
-            className={`flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-bold font-space-hud tracking-wider transition-all border ${
+            className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium transition-all border ${
               isWatched
-                ? 'bg-cyan-500/25 text-cyan-300 border-cyan-400 shadow-[0_0_15px_rgba(0,240,255,0.3)]'
-                : 'bg-white/10 hover:bg-white/18 text-white border-white/15'
+                ? 'hud-btn-primary'
+                : 'hud-btn'
             }`}
           >
-            <Bookmark className={`w-4 h-4 ${isWatched ? 'fill-cyan-300' : ''}`} />
-            <span>{isWatched ? 'ON RADAR' : 'ADD TO RADAR'}</span>
+            <Bookmark className={`w-3.5 h-3.5 ${isWatched ? 'fill-current' : ''}`} />
+            <span>{isWatched ? 'On Watchlist' : 'Add to Watchlist'}</span>
           </button>
 
           <button
@@ -430,8 +398,8 @@ export const AsteroidEyesCard: React.FC = () => {
               soundFx.playBlip(750);
               openSizeModal();
             }}
-            title="Compare asteroid size against famous landmarks"
-            className="p-2.5 rounded-xl bg-white/10 hover:bg-white/18 text-slate-300 hover:text-white border border-white/15"
+            title="Compare size against landmarks"
+            className="p-2 rounded-xl hud-btn"
           >
             <Ruler className="w-4 h-4" />
           </button>
@@ -441,8 +409,8 @@ export const AsteroidEyesCard: React.FC = () => {
               href={selectedAsteroid.nasa_jpl_url}
               target="_blank"
               rel="noopener noreferrer"
-              title="View JPL Small-Body Database Record"
-              className="p-2.5 rounded-xl bg-white/10 hover:bg-white/18 text-slate-300 hover:text-white border border-white/15"
+              title="Open NASA JPL Small-Body Database"
+              className="p-2 rounded-xl hud-btn"
             >
               <ExternalLink className="w-4 h-4" />
             </a>

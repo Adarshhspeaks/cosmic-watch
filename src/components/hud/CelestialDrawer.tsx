@@ -38,159 +38,140 @@ export const CelestialDrawer: React.FC = () => {
 
   const title = isMoonView ? selectedMoon.name : body?.name || '';
   const categoryLabel = isMoonView
-    ? 'NATURAL SATELLITE (MOON)'
-    : body?.category.toUpperCase().replace('_', ' ') || 'CELESTIAL BODY';
+    ? 'Natural Satellite'
+    : (body?.category || 'Celestial Body').replace('_', ' ');
 
   const categoryColor = isMoonView
-    ? 'text-cyan-300 border-cyan-400/50 bg-cyan-950/40'
+    ? 'text-sky-300 border-sky-400/25 bg-sky-500/10'
     : body?.category === 'gas_giant'
-    ? 'text-amber-300 border-amber-400/50 bg-amber-950/40'
+    ? 'text-amber-300 border-amber-400/25 bg-amber-500/10'
     : body?.category === 'ice_giant'
-    ? 'text-sky-300 border-sky-400/50 bg-sky-950/40'
+    ? 'text-cyan-300 border-cyan-400/25 bg-cyan-500/10'
     : body?.category === 'star'
-    ? 'text-yellow-300 border-yellow-400/50 bg-yellow-950/40'
+    ? 'text-yellow-300 border-yellow-400/25 bg-yellow-500/10'
     : body?.category === 'dwarf_planet'
-    ? 'text-red-300 border-red-400/50 bg-red-950/40'
+    ? 'text-rose-300 border-rose-400/25 bg-rose-500/10'
     : body?.category === 'asteroid_belt'
-    ? 'text-orange-300 border-orange-400/50 bg-orange-950/40'
-    : 'text-emerald-300 border-emerald-400/50 bg-emerald-950/40';
+    ? 'text-orange-300 border-orange-400/25 bg-orange-500/10'
+    : 'text-emerald-300 border-emerald-400/25 bg-emerald-500/10';
 
   return (
     <AnimatePresence>
       <motion.aside
-        initial={{ x: '100%', opacity: 0 }}
+        initial={{ x: 24, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        exit={{ x: '100%', opacity: 0 }}
-        transition={{ type: 'spring', damping: 26, stiffness: 220 }}
-        className="fixed top-16 right-3 bottom-3 z-40 w-full max-w-md overflow-hidden pointer-events-auto"
+        exit={{ x: 24, opacity: 0 }}
+        transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+        className="w-[360px] max-w-[92vw] h-full max-h-full pointer-events-auto flex flex-col min-h-0"
       >
-        <div className="h-full flex flex-col rounded-xl overflow-hidden border border-cyan-500/30 shadow-2xl backdrop-blur-xl hud-panel">
-          <div className="hud-corner-tl" />
-          <div className="hud-corner-tr" />
-          <div className="hud-corner-bl" />
-          <div className="hud-corner-br" />
-
+        <div className="h-full flex flex-col rounded-2xl overflow-hidden hud-panel">
           {/* Header */}
-          <div className="p-4 border-b border-cyan-500/20 bg-black/50 flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className={`px-2 py-0.5 rounded text-[10px] font-mono-hud font-bold tracking-wider uppercase border flex items-center gap-1.5 ${categoryColor}`}>
+          <div className="p-4 border-b border-white/10 flex items-start justify-between gap-3 shrink-0">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium capitalize border flex items-center gap-1 ${categoryColor}`}>
                   <Globe className="w-3 h-3" />
                   {categoryLabel}
                 </span>
                 {!isMoonView && body && (
-                  <span className="text-[10px] font-mono-hud text-slate-400">
-                    {body.semiMajorAxisAU > 0 ? `${body.semiMajorAxisAU.toFixed(2)} AU from Sun` : 'Center of Solar System'}
+                  <span className="text-[11px] font-mono-hud text-slate-400">
+                    {body.semiMajorAxisAU > 0 ? `${body.semiMajorAxisAU.toFixed(2)} AU` : 'Solar Center'}
                   </span>
                 )}
               </div>
-              <h2 className="text-xl font-bold text-white tracking-wide font-display-hud glow-cyan">
+              <h2 className="text-xl font-bold text-white leading-tight">
                 {title}
               </h2>
-              <p className="text-xs font-mono-hud text-slate-300 mt-1 leading-relaxed">
+              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                 {isMoonView ? selectedMoon.description : body?.description}
               </p>
             </div>
 
             <button
               onClick={handleClose}
-              className="p-1.5 rounded hud-btn text-slate-400 hover:text-white"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Scrollable Telemetry Dossier */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 font-mono-hud text-xs">
+          {/* Scrollable Telemetry Body */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs min-h-0">
             {/* Quick Metrics Grid */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {/* Diameter */}
-              <div className="p-2.5 rounded bg-black/50 border border-cyan-500/20">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase mb-0.5">
-                  <Compass className="w-3 h-3 text-cyan-400" />
-                  <span>DIAMETER</span>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+                  <Compass className="w-3 h-3 text-sky-400" />
+                  <span>Diameter</span>
                 </div>
-                <div className="text-sm font-bold text-white">
-                  {(isMoonView ? selectedMoon.diameterKm : body?.diameterKm || 0).toLocaleString()} <span className="text-[10px] text-slate-400 font-normal">km</span>
-                </div>
-                <div className="text-[9px] text-slate-400">
-                  (~{Math.round((isMoonView ? selectedMoon.diameterKm : body?.diameterKm || 0) * 0.621371).toLocaleString()} mi)
+                <div className="text-sm font-semibold text-white font-mono-hud">
+                  {(isMoonView ? selectedMoon.diameterKm : body?.diameterKm || 0).toLocaleString()}{' '}
+                  <span className="text-[11px] text-slate-400 font-normal">km</span>
                 </div>
               </div>
 
-              {/* Surface Gravity */}
-              <div className="p-2.5 rounded bg-black/50 border border-cyan-500/20">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase mb-0.5">
-                  <Gauge className="w-3 h-3 text-cyan-400" />
-                  <span>SURFACE GRAVITY</span>
+              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+                  <Gauge className="w-3 h-3 text-sky-400" />
+                  <span>Gravity</span>
                 </div>
-                <div className="text-sm font-bold text-cyan-300">
-                  {body?.gravityMps2} <span className="text-[10px] text-slate-400 font-normal">m/s²</span>
-                </div>
-                <div className="text-[9px] text-slate-400">
-                  ({((body?.gravityMps2 || 9.8) / 9.807).toFixed(2)}× Earth g)
+                <div className="text-sm font-semibold text-sky-300 font-mono-hud">
+                  {body?.gravityMps2} <span className="text-[11px] text-slate-400 font-normal">m/s²</span>
                 </div>
               </div>
 
-              {/* Temperature */}
-              <div className="p-2.5 rounded bg-black/50 border border-cyan-500/20">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase mb-0.5">
-                  <Thermometer className="w-3 h-3 text-cyan-400" />
-                  <span>MEAN TEMPERATURE</span>
+              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+                  <Thermometer className="w-3 h-3 text-sky-400" />
+                  <span>Mean Temp</span>
                 </div>
-                <div className="text-sm font-bold text-amber-300">
+                <div className="text-sm font-semibold text-amber-300 font-mono-hud">
                   {body?.meanTempC}°C
                 </div>
-                <div className="text-[9px] text-slate-400">
-                  ({Math.round((body?.meanTempC || 0) * 1.8 + 32)}°F)
-                </div>
               </div>
 
-              {/* Rotation / Day Length */}
-              <div className="p-2.5 rounded bg-black/50 border border-cyan-500/20">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase mb-0.5">
-                  <RotateCw className="w-3 h-3 text-cyan-400" />
-                  <span>ROTATION PERIOD</span>
+              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+                  <RotateCw className="w-3 h-3 text-sky-400" />
+                  <span>Day Length</span>
                 </div>
-                <div className="text-sm font-bold text-white truncate">
-                  {Math.abs(body?.rotationPeriodHours || 24).toFixed(1)} <span className="text-[10px] text-slate-400 font-normal">hrs</span>
-                </div>
-                <div className="text-[9px] text-slate-400">
-                  {(body?.rotationPeriodHours || 0) < 0 ? 'Retrograde (Backwards)' : 'Prograde'}
+                <div className="text-sm font-semibold text-white font-mono-hud truncate">
+                  {Math.abs(body?.rotationPeriodHours || 24).toFixed(1)}{' '}
+                  <span className="text-[11px] text-slate-400 font-normal">hrs</span>
                 </div>
               </div>
             </div>
 
-            {/* In-depth Overview Paragraph */}
+            {/* Summary */}
             {body?.detailedOverview && !isMoonView && (
-              <div className="p-3 rounded bg-black/40 border border-cyan-500/20 space-y-1">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase">
-                  <Info className="w-3 h-3 text-cyan-400" />
-                  <span>NASA PLANETARY SUMMARY</span>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5">
+                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+                  <Info className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Planetary Overview</span>
                 </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   {body.detailedOverview}
                 </p>
               </div>
             )}
 
-            {/* Atmospheric Composition Meter Bars */}
+            {/* Atmosphere */}
             {body?.atmosphere && body.atmosphere.length > 0 && !isMoonView && (
-              <div className="p-3 rounded bg-black/50 border border-cyan-500/20 space-y-2">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase">
-                  <Layers className="w-3 h-3 text-cyan-400" />
-                  <span>ATMOSPHERIC COMPOSITION</span>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+                  <Layers className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Atmosphere</span>
                 </div>
                 <div className="space-y-1.5">
                   {body.atmosphere.map((gas) => (
-                    <div key={gas.name} className="space-y-0.5">
-                      <div className="flex justify-between text-[10px]">
+                    <div key={gas.name} className="space-y-1">
+                      <div className="flex justify-between text-[11px]">
                         <span className="text-slate-300">{gas.name}</span>
-                        <span className="text-cyan-300 font-semibold">{gas.percentage}%</span>
+                        <span className="text-sky-300 font-mono-hud font-medium">{gas.percentage}%</span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400"
+                          className="h-full rounded-full bg-sky-400"
                           style={{ width: `${Math.min(100, gas.percentage)}%` }}
                         />
                       </div>
@@ -200,18 +181,17 @@ export const CelestialDrawer: React.FC = () => {
               </div>
             )}
 
-            {/* Orbiting Moons Selector (if available) */}
+            {/* Moons */}
             {body?.moons && body.moons.length > 0 && !isMoonView && (
-              <div className="p-3 rounded bg-black/50 border border-cyan-500/20 space-y-2">
-                <div className="flex items-center justify-between text-slate-400 text-[10px] uppercase">
-                  <div className="flex items-center gap-1.5">
-                    <Orbit className="w-3 h-3 text-cyan-400" />
-                    <span>MAJOR MOONS ({body.moons.length})</span>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+                    <Orbit className="w-3.5 h-3.5 text-sky-400" />
+                    <span>Major Moons ({body.moons.length})</span>
                   </div>
-                  <span className="text-[9px] text-cyan-400">CLICK TO INSPECT</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {body.moons.map((m) => (
                     <button
                       key={m.id}
@@ -219,62 +199,61 @@ export const CelestialDrawer: React.FC = () => {
                         soundFx.playLockOn();
                         selectMoon(m, body);
                       }}
-                      className="p-2 rounded bg-black/60 border border-white/10 hover:border-cyan-400/60 hover:bg-cyan-950/30 text-left transition-all group flex items-center justify-between"
+                      className="p-2 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:border-sky-400/40 hover:bg-white/[0.08] text-left transition-all group flex items-center justify-between"
                     >
-                      <div>
-                        <div className="text-[11px] font-bold text-white group-hover:text-cyan-300 flex items-center gap-1.5">
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-white group-hover:text-sky-300 flex items-center gap-1.5 truncate">
                           <span
-                            className="w-2 h-2 rounded-full"
+                            className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: m.color }}
                           />
-                          {m.name}
+                          <span className="truncate">{m.name}</span>
                         </div>
-                        <div className="text-[9px] text-slate-400">
-                          {m.diameterKm.toLocaleString()} km · {m.orbitalPeriodDays}d orbit
+                        <div className="text-[10px] font-mono-hud text-slate-400 pl-3.5">
+                          {m.diameterKm.toLocaleString()} km
                         </div>
                       </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-400 shrink-0" />
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Return to Planet button when viewing moon */}
+            {/* Return to Planet */}
             {isMoonView && body && (
               <button
                 onClick={() => {
                   soundFx.playBlip(750);
                   selectCelestialBody(body);
                 }}
-                className="w-full py-2 px-3 rounded hud-btn flex items-center justify-center gap-1.5 text-cyan-300 border-cyan-400/40"
+                className="w-full py-2 px-3 rounded-xl hud-btn hud-btn-primary flex items-center justify-center gap-1.5"
               >
                 <Globe className="w-3.5 h-3.5" />
-                <span>RETURN TO {body.name.toUpperCase()} SYSTEM</span>
+                <span>Return to {body.name}</span>
               </button>
             )}
 
-            {/* Historic & Active Spacecraft Exploration Missions */}
+            {/* Spacecraft Missions */}
             {body?.missions && body.missions.length > 0 && !isMoonView && (
-              <div className="p-3 rounded bg-black/50 border border-cyan-500/20 space-y-2">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase">
-                  <Rocket className="w-3 h-3 text-cyan-400" />
-                  <span>SPACECRAFT EXPLORATION MISSIONS</span>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+                  <Rocket className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Exploration Missions</span>
                 </div>
-
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {body.missions.map((m) => (
                     <div
                       key={m.name}
-                      className="p-2 rounded bg-black/40 border border-white/5 space-y-1"
+                      className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] space-y-1"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-cyan-200 text-[11px]">{m.name}</span>
-                        <span className="px-1.5 py-0.2 rounded text-[9px] bg-purple-950/60 text-purple-300 border border-purple-500/30">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-white text-xs">{m.name}</span>
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-hud bg-violet-500/15 text-violet-300 border border-violet-400/25">
                           {m.agency} · {m.year}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-400 leading-relaxed">
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
                         {m.description}
                       </p>
                     </div>
@@ -283,17 +262,17 @@ export const CelestialDrawer: React.FC = () => {
               </div>
             )}
 
-            {/* Interesting Astronomy Facts */}
+            {/* Facts */}
             {body?.interestingFacts && body.interestingFacts.length > 0 && !isMoonView && (
-              <div className="p-3 rounded bg-black/50 border border-cyan-500/20 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[10px] uppercase">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
-                  <span>ASTRONOMICAL HIGHLIGHTS</span>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5">
+                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Highlights</span>
                 </div>
-                <ul className="space-y-1 text-[10px] text-slate-300">
+                <ul className="space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
                   {body.interestingFacts.map((fact, idx) => (
-                    <li key={idx} className="flex items-start gap-1.5">
-                      <span className="text-amber-400 font-bold">•</span>
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-amber-400 mt-0.5">•</span>
                       <span>{fact}</span>
                     </li>
                   ))}
@@ -301,14 +280,13 @@ export const CelestialDrawer: React.FC = () => {
               </div>
             )}
 
-            {/* Moon notable fact */}
             {isMoonView && selectedMoon.notableFact && (
-              <div className="p-3 rounded bg-purple-950/30 border border-purple-500/30 space-y-1">
-                <div className="flex items-center gap-1.5 text-purple-300 text-[10px] uppercase">
-                  <Sparkles className="w-3 h-3 text-purple-400" />
-                  <span>NOTABLE FEATURE</span>
+              <div className="p-3 rounded-xl bg-violet-500/10 border border-violet-400/25 space-y-1">
+                <div className="flex items-center gap-1.5 text-violet-300 font-medium">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Notable Feature</span>
                 </div>
-                <p className="text-[11px] text-purple-200 leading-relaxed">
+                <p className="text-xs text-violet-100/90 leading-relaxed">
                   {selectedMoon.notableFact}
                 </p>
               </div>

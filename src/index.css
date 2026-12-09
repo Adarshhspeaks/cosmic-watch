@@ -1,18 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,600&family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --font-sans: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-space: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Roboto Mono', monospace;
-  --font-display: 'Chakra Petch', 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Roboto Mono', monospace;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
 
-  --color-bg-space: #030712;
-  --color-hud-bg: rgba(7, 13, 24, 0.82);
-  --color-hud-border: rgba(0, 240, 255, 0.25);
-  --color-hud-cyan: #00f0ff;
-  --color-hud-blue: #0077b6;
-  --color-hud-hazard: #ff3366;
+  --color-bg-space: #02050d;
+  --color-hud-cyan: #38bdf8;
+  --color-hud-hazard: #f43f5e;
   --color-hud-safe: #10b981;
   --color-hud-warning: #f59e0b;
 }
@@ -28,33 +24,41 @@ html, body, #root {
   height: 100%;
   overflow: hidden;
   background-color: var(--color-bg-space);
-  color: #f1f5f9;
+  color: #f8fafc;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Custom Scrollbar for HUD panels */
+/* Minimal Scrollbar for Drawers */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(3, 7, 18, 0.6);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.25);
-  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.5);
+  background: rgba(148, 163, 184, 0.42);
 }
 
-/* Font helper classes */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Unified Typography Classes */
 .font-sans-hud {
   font-family: var(--font-sans);
 }
@@ -65,142 +69,126 @@ html, body, #root {
 
 .font-mono-hud {
   font-family: var(--font-mono);
-  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
 }
 
 .font-display-hud {
   font-family: var(--font-display);
-  letter-spacing: 0.05em;
+  letter-spacing: -0.02em;
 }
 
-/* Scanline and HUD grid effects */
-.hud-scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.25) 50%
-  ), linear-gradient(
-    90deg,
-    rgba(255, 0, 0, 0.03),
-    rgba(0, 255, 0, 0.01),
-    rgba(0, 255, 0, 0.03)
-  );
-  background-size: 100% 3px, 6px 100%;
-  pointer-events: none;
-}
-
-/* Glassmorphic NASA HUD panel styling */
+/* Modern Dark Obsidian Glass Panels */
 .hud-panel {
-  background: rgba(6, 11, 22, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(0, 240, 255, 0.2);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 240, 255, 0.03);
+  background: rgba(7, 11, 20, 0.78);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .hud-panel-hazard {
-  background: rgba(26, 8, 16, 0.85);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 51, 102, 0.35);
-  box-shadow: 0 8px 32px 0 rgba(255, 51, 102, 0.15), inset 0 0 12px rgba(255, 51, 102, 0.05);
+  background: rgba(18, 9, 15, 0.84);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(244, 63, 94, 0.28);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.65),
+    0 0 30px rgba(244, 63, 94, 0.08),
+    inset 0 1px 0 rgba(244, 63, 94, 0.14);
 }
 
-/* Subtle glowing text accents */
-.glow-cyan {
-  text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+/* Subtle Atmospheric Edge Vignette */
+.space-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 52%,
+    rgba(2, 5, 13, 0.45) 85%,
+    rgba(2, 5, 13, 0.75) 100%
+  );
+  pointer-events: none;
 }
 
-.glow-red {
-  text-shadow: 0 0 8px rgba(255, 51, 102, 0.7);
-}
-
-.glow-amber {
-  text-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
-}
-
-/* HUD Button styling */
+/* Clean Interactive Buttons */
 .hud-btn {
-  background: rgba(0, 240, 255, 0.08);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  color: #00f0ff;
-  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  font-family: var(--font-sans);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
+  font-weight: 500;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
 }
 
 .hud-btn:hover {
-  background: rgba(0, 240, 255, 0.2);
-  border-color: rgba(0, 240, 255, 0.8);
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
-}
-
-.hud-btn:active {
-  transform: scale(0.98);
-}
-
-.hud-btn-primary {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.3), rgba(0, 119, 182, 0.4));
-  border: 1px solid #00f0ff;
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
+.hud-btn:active {
+  transform: scale(0.97);
+}
+
+.hud-btn-primary {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
 .hud-btn-primary:hover {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.5), rgba(0, 119, 182, 0.6));
-  box-shadow: 0 0 16px rgba(0, 240, 255, 0.5);
+  background: rgba(56, 189, 248, 0.26);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #ffffff;
 }
 
 .hud-btn-hazard {
-  background: rgba(255, 51, 102, 0.15);
-  border: 1px solid rgba(255, 51, 102, 0.5);
-  color: #ff3366;
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fda4af;
 }
 
 .hud-btn-hazard:hover {
-  background: rgba(255, 51, 102, 0.3);
-  border-color: #ff3366;
-  box-shadow: 0 0 14px rgba(255, 51, 102, 0.4);
+  background: rgba(244, 63, 94, 0.24);
+  border-color: rgba(244, 63, 94, 0.55);
+  color: #ffffff;
 }
 
-/* Corner bracket accents for HUD boxes */
-.hud-corner-tl {
-  position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 6px;
-  height: 6px;
-  border-top: 2px solid #00f0ff;
-  border-left: 2px solid #00f0ff;
+/* Clean Custom Range Slider */
+input[type="range"].hud-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
 }
 
-.hud-corner-tr {
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 6px;
-  height: 6px;
-  border-top: 2px solid #00f0ff;
-  border-right: 2px solid #00f0ff;
+input[type="range"].hud-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2px solid #02050d;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  cursor: pointer;
+  transition: transform 0.15s ease;
 }
 
-.hud-corner-bl {
-  position: absolute;
-  bottom: -1px;
-  left: -1px;
-  width: 6px;
-  height: 6px;
-  border-bottom: 2px solid #00f0ff;
-  border-left: 2px solid #00f0ff;
+input[type="range"].hud-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
 }
 
-.hud-corner-br {
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 6px;
-  height: 6px;
-  border-bottom: 2px solid #00f0ff;
-  border-right: 2px solid #00f0ff;
+input[type="range"].hud-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2px solid #02050d;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  cursor: pointer;
 }

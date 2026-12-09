@@ -105,19 +105,14 @@ export const Sun: React.FC<{
           style={{
             pointerEvents: 'none',
             userSelect: 'none',
-            fontFamily: "'JetBrains Mono', monospace",
+            fontFamily: "'Space Grotesk', sans-serif",
             fontSize: '10px',
-            color: '#fbbf24',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            fontWeight: 'bold',
-            whiteSpace: 'nowrap',
-            textShadow: '0 0 10px rgba(251, 191, 36, 0.9)'
+            whiteSpace: 'nowrap'
           }}
         >
-          <div className="flex items-center gap-1 px-2 py-0.5 rounded bg-black/80 border border-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.4)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_#fbbf24]" />
-            <span>☉ SUN (SOL)</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/30 text-amber-200 backdrop-blur-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <span className="font-medium">Sun</span>
           </div>
         </Html>
       )}

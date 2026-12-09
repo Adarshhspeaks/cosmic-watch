@@ -14,13 +14,13 @@ export const CosmicWatchLogo: React.FC<CosmicWatchLogoProps> = ({
   className = ''
 }) => {
   const iconDimensions = {
-    sm: { w: 32, h: 32, textScale: 'scale-[0.85]' },
-    md: { w: 42, h: 42, textScale: 'scale-100' },
-    lg: { w: 60, h: 60, textScale: 'scale-125' }
+    sm: { w: 28, h: 28, textScale: 'scale-[0.9]' },
+    md: { w: 34, h: 34, textScale: 'scale-100' },
+    lg: { w: 52, h: 52, textScale: 'scale-125' }
   }[size];
 
   return (
-    <div className={`flex items-center gap-3.5 select-none ${className}`}>
+    <div className={`flex items-center gap-2.5 select-none ${className}`}>
       {/* Dynamic Emblem Graphic */}
       <div
         className="relative flex-shrink-0 flex items-center justify-center"
@@ -150,20 +150,13 @@ export const CosmicWatchLogo: React.FC<CosmicWatchLogoProps> = ({
 
       {/* Official Typography Lockup */}
       {showText && (
-        <div className="flex flex-col justify-center leading-none tracking-tight">
-          {/* Top Line: COSMIC */}
-          <div className="font-mono-hud font-black text-white tracking-[0.28em] text-[15px] sm:text-[17px] leading-tight">
-            COSMIC
+        <div className="flex flex-col justify-center leading-none">
+          <div className="font-display-hud font-bold tracking-[0.14em] text-sm sm:text-[15px] text-white flex items-center gap-1.5">
+            <span>COSMIC</span>
+            <span className="text-sky-400">WATCH</span>
           </div>
-
-          {/* Middle Line: WATCH */}
-          <div className="font-mono-hud font-black text-[#00f0ff] tracking-[0.28em] text-[15px] sm:text-[17px] leading-tight drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]">
-            WATCH
-          </div>
-
-          {/* Subtitle: NEAR-EARTH OBJECT TRACKER */}
-          <div className="font-space-hud font-bold text-[#38bdf8] tracking-[0.22em] text-[8px] sm:text-[9px] uppercase mt-0.5 opacity-90">
-            NEAR-EARTH OBJECT TRACKER
+          <div className="font-mono-hud font-medium text-slate-400 tracking-[0.12em] text-[9px] uppercase mt-0.5">
+            NEO Telemetry
           </div>
         </div>
       )}
