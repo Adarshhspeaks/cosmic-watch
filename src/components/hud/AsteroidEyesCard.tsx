@@ -18,6 +18,7 @@ import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatDistance, formatVelocity } from '../../services/orbitMath';
 import { soundFx } from '../../services/soundEffects';
+import { AsteroidPreview3D } from './AsteroidPreview3D';
 
 export const AsteroidEyesCard: React.FC = () => {
   const {
@@ -29,7 +30,7 @@ export const AsteroidEyesCard: React.FC = () => {
 
   const { toggleWatchlist, isAsteroidWatchlisted } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'stats' | 'orbit' | 'approach'>('stats');
+  const [activeTab, setActiveTab] = useState<'stats' | 'orbit' | 'approach' | 'model'>('stats');
   const [slideIndex, setSlideIndex] = useState(0);
 
   const isHazardous = selectedAsteroid?.is_potentially_hazardous_asteroid || false;
@@ -209,12 +210,13 @@ export const AsteroidEyesCard: React.FC = () => {
         </div>
 
         {/* Sub-Navigation Tabs */}
-        <div className="flex items-center gap-5 border-b border-white/10 text-xs pb-2.5 mb-3.5 shrink-0">
+        <div className="flex items-center gap-4 border-b border-white/10 text-xs pb-2.5 mb-3.5 shrink-0 overflow-x-auto scrollbar-none">
           {(
             [
               { id: 'stats', label: 'Overview' },
               { id: 'orbit', label: 'Orbital Path' },
-              { id: 'approach', label: 'Close Approach' }
+              { id: 'approach', label: 'Approach' },
+              { id: 'model', label: '3D Model' }
             ] as const
           ).map((tab) => (
             <button
@@ -374,6 +376,21 @@ export const AsteroidEyesCard: React.FC = () => {
                   {velocities.kmS}{' '}
                   <span className="text-slate-400 text-[11px] font-normal">({velocities.kmH})</span>
                 </span>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'model' && (
+            <div className="space-y-2.5">
+              <AsteroidPreview3D
+                asteroidId={selectedAsteroid.id}
+                asteroidName={selectedAsteroid.name}
+                isHazardous={isHazardous}
+                category={selectedAsteroid.category}
+              />
+              <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                <span>Est. size: <strong className="text-slate-200 font-mono-hud">{avgDiaMeters} m</strong></span>
+                <span>Abs. mag: <strong className="text-slate-200 font-mono-hud">H {selectedAsteroid.absolute_magnitude_h?.toFixed(1) ?? '—'}</strong></span>
               </div>
             </div>
           )}

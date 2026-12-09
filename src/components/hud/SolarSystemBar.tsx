@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { soundFx } from '../../services/soundEffects';
-import { Orbit, Disc, Layers, Tag } from 'lucide-react';
+import { Orbit, Disc, Layers, Tag, Grid } from 'lucide-react';
 
 interface CelestialNavTarget {
   id: string;
@@ -31,10 +31,12 @@ export const SolarSystemBar: React.FC = () => {
     showMoonOrbits,
     showAsteroidBelt,
     showLabels,
+    showGrid,
     setShowOrbits,
     setShowMoonOrbits,
     setShowAsteroidBelt,
-    setShowLabels
+    setShowLabels,
+    setShowGrid
   } = useAsteroid();
 
   const handleSelect = (id: string) => {
@@ -138,6 +140,22 @@ export const SolarSystemBar: React.FC = () => {
           >
             <Tag className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">Labels</span>
+          </button>
+
+          <button
+            onClick={() => {
+              soundFx.playBlip(700, 0.02);
+              setShowGrid(!showGrid);
+            }}
+            title="Toggle Ecliptic Distance Grid (LD / AU)"
+            className={`px-2 py-1 rounded-full flex items-center gap-1 transition-all ${
+              showGrid
+                ? 'bg-sky-500/15 text-sky-300 border border-sky-400/25'
+                : 'text-slate-500 hover:text-slate-300 border border-transparent'
+            }`}
+          >
+            <Grid className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">Grid</span>
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Ruler } from 'lucide-react';
+import { X, Ruler, Flame } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { soundFx } from '../../services/soundEffects';
 
@@ -22,6 +22,22 @@ const LANDMARKS: Landmark[] = [
   { name: 'Mount Everest', heightMeters: 8848, icon: '⛰️', category: 'Mountain' }
 ];
 
+function formatMassKg(kg: number): string {
+  if (kg <= 0) return '—';
+  if (kg >= 1e12) return `${(kg / 1e12).toFixed(2)} Gt`;
+  if (kg >= 1e9) return `${(kg / 1e9).toFixed(2)} Mt`;
+  if (kg >= 1e6) return `${(kg / 1e6).toFixed(1)} kt`;
+  return `${Math.round(kg / 1000).toLocaleString()} t`;
+}
+
+function formatMegatons(mt: number): string {
+  if (mt <= 0) return '—';
+  if (mt >= 1e6) return `${(mt / 1e6).toFixed(2)}M Mt`;
+  if (mt >= 1e3) return `${(mt / 1e3).toFixed(1)}k Mt`;
+  if (mt >= 1) return `${mt.toFixed(1)} Mt`;
+  return `${(mt * 1000).toFixed(0)} kt`;
+}
+
 export const SizeComparisonModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
@@ -33,6 +49,22 @@ export const SizeComparisonModal: React.FC<{
   const minDiaMeters = selectedAsteroid.estimated_diameter?.meters?.estimated_diameter_min || 0;
   const maxDiaMeters = selectedAsteroid.estimated_diameter?.meters?.estimated_diameter_max || 0;
   const avgDiaMeters = Math.round((minDiaMeters + maxDiaMeters) / 2);
+
+  // Kinetic impact energy estimate (spherical S-type chondrite density 2,600 kg/m³)
+  const radiusM = Math.max(avgDiaMeters / 2, 0.5);
+  const volumeM3 = (4 / 3) * Math.PI * Math.pow(radiusM, 3);
+  const estMassKg = volumeM3 * 2600;
+  const velKms = parseFloat(selectedAsteroid.close_approach_data?.[0]?.relative_velocity?.kilometers_per_second || '18');
+  const velMs = velKms * 1000;
+  const kineticJoules = 0.5 * estMassKg * velMs * velMs;
+  const megatonsTnt = kineticJoules / 4.184e15;
+
+  let energyBenchmark = 'Local meteor airburst';
+  if (megatonsTnt >= 10000) energyBenchmark = 'Global-scale impact event';
+  else if (megatonsTnt >= 100) energyBenchmark = 'Regional cratering event';
+  else if (megatonsTnt >= 20) energyBenchmark = 'Exceeds Tsar Bomba (~50 Mt test)';
+  else if (megatonsTnt >= 1) energyBenchmark = 'Tunguska-class airburst (~15 Mt)';
+  else if (megatonsTnt >= 0.05) energyBenchmark = 'Chelyabinsk-class airburst (~0.5 Mt)';
 
   const referenceScaleMax = Math.max(avgDiaMeters * 1.3, 1000);
 
@@ -53,7 +85,7 @@ export const SizeComparisonModal: React.FC<{
               </div>
               <div>
                 <h2 className="text-base font-bold text-white">
-                  Size Comparison
+                  Size &amp; Impact Energy
                 </h2>
                 <p className="text-xs text-slate-400">
                   {selectedAsteroid.name.replace(/[()]/g, '')} vs. Earth landmarks
@@ -72,21 +104,39 @@ export const SizeComparisonModal: React.FC<{
             </button>
           </div>
 
-          {/* Headline Scale */}
-          <div className="px-6 py-4 bg-white/[0.03] border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          {/* Headline Scale + Kinetic Energy Summary */}
+          <div className="px-6 py-4 bg-white/[0.03] border-b border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <span className="text-[11px] text-slate-400">Estimated Diameter</span>
-              <div className="text-2xl font-bold text-sky-300 font-mono-hud mt-0.5">
+              <div className="text-xl font-bold text-sky-300 font-mono-hud mt-0.5">
                 {Math.round(minDiaMeters)}–{Math.round(maxDiaMeters)}{' '}
-                <span className="text-sm font-normal text-slate-400 font-sans-hud">meters</span>
+                <span className="text-xs font-normal text-slate-400 font-sans-hud">m</span>
+              </div>
+              <div className="text-[11px] text-slate-400 font-mono-hud mt-0.5">
+                ~{Math.round((minDiaMeters + maxDiaMeters) * 1.64)} ft
               </div>
             </div>
 
-            <div className="sm:text-right">
-              <span className="text-[11px] text-slate-400">Imperial Equivalent</span>
-              <div className="text-lg font-semibold text-white font-mono-hud mt-0.5">
-                ~{Math.round((minDiaMeters + maxDiaMeters) * 1.64)}{' '}
-                <span className="text-xs font-normal text-slate-400 font-sans-hud">ft</span>
+            <div>
+              <span className="text-[11px] text-slate-400">Est. Mass &amp; Speed</span>
+              <div className="text-xl font-bold text-white font-mono-hud mt-0.5">
+                {formatMassKg(estMassKg)}
+              </div>
+              <div className="text-[11px] text-slate-400 font-mono-hud mt-0.5">
+                at {velKms.toFixed(1)} km/s
+              </div>
+            </div>
+
+            <div>
+              <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                <Flame className="w-3 h-3 text-amber-400" />
+                Kinetic Yield
+              </span>
+              <div className="text-xl font-bold text-amber-300 font-mono-hud mt-0.5">
+                {formatMegatons(megatonsTnt)}
+              </div>
+              <div className="text-[11px] text-slate-400 mt-0.5 truncate" title={energyBenchmark}>
+                {energyBenchmark}
               </div>
             </div>
           </div>
@@ -140,6 +190,10 @@ export const SizeComparisonModal: React.FC<{
                 );
               })}
             </div>
+
+            <p className="text-[11px] text-slate-500 pt-2 border-t border-white/10">
+              Note: Kinetic yield is an educational estimate assuming a spherical stony body (density 2.6 g/cm³) at average diameter and current encounter velocity.
+            </p>
           </div>
         </motion.div>
       </div>

@@ -4,14 +4,20 @@ import {
   Bookmark,
   Volume2,
   VolumeX,
-  RefreshCw
+  RefreshCw,
+  Search,
+  CalendarRange
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
 import { soundFx } from '../../services/soundEffects';
 import { CosmicWatchLogo } from '../common/CosmicWatchLogo';
 
-export const TopNav: React.FC = () => {
+interface TopNavProps {
+  onOpenSearch?: () => void;
+}
+
+export const TopNav: React.FC<TopNavProps> = ({ onOpenSearch }) => {
   const {
     telemetryStats,
     resetCamera,
@@ -19,7 +25,8 @@ export const TopNav: React.FC = () => {
     loading,
     isFallback,
     targetFocusName,
-    lastSyncTime
+    lastSyncTime,
+    activeDateRange
   } = useAsteroid();
 
   const {
@@ -29,6 +36,8 @@ export const TopNav: React.FC = () => {
 
   const [timeUtc, setTimeUtc] = useState('');
   const [isMuted, setIsMuted] = useState(soundFx.getMuted());
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+  const [selectedStartDate, setSelectedStartDate] = useState(activeDateRange.start);
 
   useEffect(() => {
     const updateTime = () => {
@@ -51,9 +60,25 @@ export const TopNav: React.FC = () => {
     }
   };
 
+  const handleApplyDateWindow = async (startStr: string) => {
+    const startMs = new Date(`${startStr}T00:00:00Z`).getTime();
+    if (Number.isNaN(startMs)) return;
+    // NASA NeoWs feed supports max 7-day range (start + 6 days)
+    const endStr = new Date(startMs + 6 * 86400000).toISOString().split('T')[0];
+    setIsDatePickerOpen(false);
+    soundFx.playBlip(820);
+    await refreshData(startStr, endStr);
+  };
+
+  const handleResetDateWindow = async () => {
+    const today = new Date().toISOString().split('T')[0];
+    setSelectedStartDate(today);
+    await handleApplyDateWindow(today);
+  };
+
   return (
-    <header className="w-full max-w-[1440px] mx-auto pointer-events-auto">
-      <div className="flex items-center justify-between gap-4 px-3.5 py-2 rounded-2xl hud-panel">
+    <header className="w-full max-w-[1440px] mx-auto pointer-events-auto relative">
+      <div className="flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl hud-panel">
         {/* Left: Brand + Live Telemetry Status */}
         <div className="flex items-center gap-3.5 min-w-0">
           <CosmicWatchLogo size="sm" showText={true} />
@@ -77,7 +102,7 @@ export const TopNav: React.FC = () => {
               </span>
             )}
 
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] truncate max-w-[200px]">
+            <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] truncate max-w-[190px]">
               <span className="text-slate-500">Focus</span>
               <span className="text-slate-100 font-medium truncate">
                 {targetFocusName || 'Solar System'}
@@ -87,8 +112,8 @@ export const TopNav: React.FC = () => {
         </div>
 
         {/* Center: Clean Inline Telemetry Readout */}
-        <div className="hidden xl:flex items-center gap-5 text-xs">
-          <div className="flex items-baseline gap-2">
+        <div className="hidden xl:flex items-center gap-4 text-xs">
+          <div className="flex items-baseline gap-1.5">
             <span className="text-slate-500 text-[11px]">UTC</span>
             <span className="font-mono-hud text-slate-200 font-medium">
               {timeUtc || '00:00:00 UTC'}
@@ -97,7 +122,7 @@ export const TopNav: React.FC = () => {
 
           <div className="w-px h-4 bg-white/10" />
 
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-1.5">
             <span className="text-slate-500 text-[11px]">Tracked</span>
             <span className="font-mono-hud text-white font-semibold">
               {telemetryStats.totalCount}
@@ -106,7 +131,7 @@ export const TopNav: React.FC = () => {
 
           <div className="w-px h-4 bg-white/10" />
 
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-1.5">
             <span className="text-slate-500 text-[11px]">Hazardous</span>
             <span
               className={`font-mono-hud font-semibold ${
@@ -119,16 +144,89 @@ export const TopNav: React.FC = () => {
 
           <div className="w-px h-4 bg-white/10" />
 
-          <div className="flex items-baseline gap-2" title={telemetryStats.closestAsteroidName}>
-            <span className="text-slate-500 text-[11px]">Closest Flyby</span>
+          <div className="flex items-baseline gap-1.5" title={telemetryStats.closestAsteroidName}>
+            <span className="text-slate-500 text-[11px]">Closest</span>
             <span className="font-mono-hud text-amber-300 font-semibold">
               {telemetryStats.closestDistanceLD ? `${telemetryStats.closestDistanceLD.toFixed(1)} LD` : '—'}
             </span>
           </div>
         </div>
 
-        {/* Right: Concise Utility Actions */}
+        {/* Right: Quick Search, Date Window & Utility Actions */}
         <div className="flex items-center gap-1.5">
+          {onOpenSearch && (
+            <button
+              onClick={() => {
+                soundFx.playBlip(750, 0.02);
+                onOpenSearch();
+              }}
+              title="Quick Search (Ctrl+K)"
+              className="px-2.5 py-1.5 rounded-xl hud-btn flex items-center gap-2"
+            >
+              <Search className="w-3.5 h-3.5 text-sky-400" />
+              <span className="hidden md:inline text-slate-300">Search</span>
+              <kbd className="hidden lg:inline px-1.5 py-0.5 rounded bg-white/[0.08] text-[10px] font-mono-hud text-slate-400 leading-none">
+                Ctrl K
+              </kbd>
+            </button>
+          )}
+
+          {/* NASA NeoWs 7-Day Date Window Picker */}
+          <div className="relative">
+            <button
+              onClick={() => {
+                soundFx.playBlip(700, 0.02);
+                setSelectedStartDate(activeDateRange.start);
+                setIsDatePickerOpen((prev) => !prev);
+              }}
+              title={`NASA NeoWs feed window: ${activeDateRange.start} to ${activeDateRange.end}`}
+              className={`px-2.5 py-1.5 rounded-xl hud-btn flex items-center gap-1.5 ${
+                isDatePickerOpen ? 'border-sky-400/50 text-white' : ''
+              }`}
+            >
+              <CalendarRange className="w-3.5 h-3.5 text-sky-400" />
+              <span className="hidden lg:inline font-mono-hud text-[11px]">
+                {activeDateRange.start}
+              </span>
+            </button>
+
+            {isDatePickerOpen && (
+              <div className="absolute right-0 mt-2 w-72 p-3.5 rounded-2xl hud-panel z-50 space-y-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white">NASA Feed Window</span>
+                  <span className="text-[10px] font-mono-hud text-slate-400">7-day range</span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] text-slate-400">
+                    Start date (auto-fetches +6 days)
+                  </label>
+                  <input
+                    type="date"
+                    value={selectedStartDate}
+                    onChange={(e) => setSelectedStartDate(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-mono-hud text-white focus:outline-none focus:border-sky-400/60"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    onClick={handleResetDateWindow}
+                    className="px-3 py-1.5 rounded-xl hud-btn text-[11px]"
+                  >
+                    This Week
+                  </button>
+                  <button
+                    onClick={() => handleApplyDateWindow(selectedStartDate)}
+                    className="flex-1 px-3 py-1.5 rounded-xl hud-btn hud-btn-primary text-[11px] font-medium"
+                  >
+                    Fetch NASA Feed
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             onClick={resetCamera}
             title="Reset to Solar System Overview"

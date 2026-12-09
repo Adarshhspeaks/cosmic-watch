@@ -138,28 +138,33 @@ const AsteroidRockMesh: React.FC<{
 
 export const AsteroidPreview3D: React.FC<AsteroidPreview3DProps> = (props) => {
   return (
-    <div className="relative w-full h-44 rounded-lg bg-gradient-to-b from-black/80 to-[#050b14] border border-cyan-500/25 overflow-hidden shadow-inner my-2">
+    <div className="relative w-full h-48 rounded-xl bg-gradient-to-b from-[#060b16] to-[#02050d] border border-white/10 overflow-hidden shadow-inner">
       {/* 3D WebGL Canvas */}
       <Canvas
-        camera={{ position: [0, 1.2, 3.8], fov: 45 }}
-        gl={{ antialias: true, alpha: true }}
+        camera={{ position: [0, 1.1, 3.6], fov: 42 }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.1
+        }}
       >
         <ambientLight intensity={0.45} />
         <directionalLight position={[4, 3, 3]} intensity={2.8} castShadow />
-        <pointLight position={[-3, -2, -2]} intensity={0.4} color="#00f0ff" />
+        <pointLight position={[-3, -2, -2]} intensity={0.5} color="#38bdf8" />
         <AsteroidRockMesh {...props} />
         <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
       </Canvas>
 
-      {/* HUD Telemetry Overlay */}
-      <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/70 border border-cyan-500/30 text-[9px] font-mono-hud text-cyan-300">
-        <Eye className="w-2.5 h-2.5 text-cyan-400 animate-pulse" />
-        <span>3D SHAPE SCAN</span>
+      {/* Subtle Overlay Pills */}
+      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/10 text-[10px] font-medium text-sky-300 backdrop-blur-md">
+        <Eye className="w-3 h-3 text-sky-400" />
+        <span>3D Shape</span>
       </div>
 
-      <div className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded bg-black/70 border border-cyan-500/20 text-[9px] font-mono-hud text-slate-400">
-        <RotateCw className="w-2.5 h-2.5 text-slate-400" />
-        <span>DRAG TO ROTATE</span>
+      <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/10 text-[10px] text-slate-400 backdrop-blur-md">
+        <RotateCw className="w-2.5 h-2.5" />
+        <span>Drag to rotate</span>
       </div>
     </div>
   );

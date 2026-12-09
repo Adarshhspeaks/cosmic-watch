@@ -34,6 +34,8 @@ interface AsteroidContextType {
   showMoonOrbits: boolean;
   showAsteroidBelt: boolean;
   showLabels: boolean;
+  showGrid: boolean;
+  activeDateRange: { start: string; end: string };
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (cat: AsteroidCategory) => void;
   setHazardousOnly: (val: boolean) => void;
@@ -45,6 +47,7 @@ interface AsteroidContextType {
   setShowMoonOrbits: (show: boolean) => void;
   setShowAsteroidBelt: (show: boolean) => void;
   setShowLabels: (show: boolean) => void;
+  setShowGrid: (show: boolean) => void;
   setHoveredAsteroid: (neo: AsteroidWithOrbit | null) => void;
   selectAsteroid: (neo: AsteroidWithOrbit | null) => void;
   selectCelestialBody: (body: CelestialBodyData | null, pos?: [number, number, number]) => void;
@@ -89,6 +92,12 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [showMoonOrbits, setShowMoonOrbits] = useState(true);
   const [showAsteroidBelt, setShowAsteroidBelt] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
+  const [showGrid, setShowGrid] = useState(false);
+  const [activeDateRange, setActiveDateRange] = useState<{ start: string; end: string }>(() => {
+    const start = new Date().toISOString().split('T')[0];
+    const end = new Date(Date.now() + 6 * 86400000).toISOString().split('T')[0];
+    return { start, end };
+  });
 
   // Modals & Camera Controls
   const [viewMode, setViewMode] = useState<'solar' | 'earth'>('solar');
@@ -128,11 +137,19 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const loadData = useCallback(async (start?: string, end?: string, showSpinner = true) => {
     if (showSpinner) setLoading(true);
     setError(undefined);
+    const targetStart = start || activeDateRange.start;
+    const targetEnd = end || activeDateRange.end;
+    if (start && end) {
+      setActiveDateRange({ start, end });
+    }
     try {
-      const res = await fetchNeoWsFeed(start, end);
+      const res = await fetchNeoWsFeed(targetStart, targetEnd);
       setAsteroids((prev) => {
-        // Merge with previous without duplicate IDs
-        const existingMap = new Map(prev.map((a) => [a.id, a]));
+        // If user explicitly picked a custom date range, keep curated famous/mission objects and blend the new window
+        const basePrev = start && end
+          ? prev.filter((a) => a.category === 'famous' || a.category === 'missions')
+          : prev;
+        const existingMap = new Map(basePrev.map((a) => [a.id, a]));
         res.asteroids.forEach((neo) => {
           existingMap.set(neo.id, neo);
         });
@@ -148,7 +165,7 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } finally {
       if (showSpinner) setLoading(false);
     }
-  }, []);
+  }, [activeDateRange.start, activeDateRange.end]);
 
   // Initial load
   useEffect(() => {
@@ -273,10 +290,16 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (pos) {
           setCameraLookAt(pos);
           setCameraTarget([pos[0] + 1.6, pos[1] + 0.9, pos[2] + 1.8]);
+        } else {
+          const planetDef = PLANETS.find((p) => p.id === parentPlanet.id);
+          const parentPos: [number, number, number] = planetDef ? getPlanetPosition(planetDef, simulationDays) : [0, 0, 0];
+          const dist = parentPlanet.radiusScene ? parentPlanet.radiusScene * 3.8 + 2.5 : 6;
+          setCameraLookAt(parentPos);
+          setCameraTarget([parentPos[0] + dist * 0.8, parentPos[1] + dist * 0.45, parentPos[2] + dist]);
         }
       }
     },
-    []
+    [simulationDays]
   );
 
   const focusOnAsteroid = useCallback(
@@ -431,6 +454,8 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         showMoonOrbits,
         showAsteroidBelt,
         showLabels,
+        showGrid,
+        activeDateRange,
         setSearchQuery,
         setSelectedCategory,
         setHazardousOnly,
@@ -442,6 +467,7 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setShowMoonOrbits,
         setShowAsteroidBelt,
         setShowLabels,
+        setShowGrid,
         setHoveredAsteroid,
         selectAsteroid,
         selectCelestialBody,

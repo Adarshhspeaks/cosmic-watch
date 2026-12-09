@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { AsteroidProvider, useAsteroid } from './context/AsteroidContext';
 import { SpaceScene } from './components/3d/SpaceScene';
@@ -14,10 +14,23 @@ import { SizeComparisonModal } from './components/hud/SizeComparisonModal';
 import { WatchlistModal } from './components/hud/WatchlistModal';
 import { AlertBanner } from './components/hud/AlertBanner';
 import { TelemetryLegend } from './components/hud/TelemetryLegend';
+import { CommandSearchModal } from './components/hud/CommandSearchModal';
 import { Orbit } from 'lucide-react';
 
 const MainDashboard: React.FC = () => {
   const { loading, isSizeModalOpen, closeSizeModal, selectedAsteroid } = useAsteroid();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <div className="relative w-full h-full min-h-screen bg-[#02050d] overflow-hidden">
@@ -50,7 +63,7 @@ const MainDashboard: React.FC = () => {
       <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4 gap-2.5">
         {/* TOP AREA: Command Bar + Category Filter + Alerts */}
         <div className="flex-none flex flex-col items-center gap-2">
-          <TopNav />
+          <TopNav onOpenSearch={() => setIsSearchOpen(true)} />
           <CategoryTabs />
           <AlertBanner />
         </div>
@@ -94,6 +107,10 @@ const MainDashboard: React.FC = () => {
       </div>
 
       {/* Modals */}
+      <CommandSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+      />
       <SizeComparisonModal
         isOpen={isSizeModalOpen}
         onClose={closeSizeModal}

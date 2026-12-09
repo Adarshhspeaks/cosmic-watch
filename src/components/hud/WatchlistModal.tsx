@@ -25,7 +25,6 @@ export const WatchlistModal: React.FC = () => {
   } = useAuth();
 
   const { focusOnAsteroid } = useAsteroid();
-  const [nowMs] = React.useState(() => Date.now());
 
   if (!isWatchlistModalOpen) return null;
 
@@ -100,17 +99,16 @@ export const WatchlistModal: React.FC = () => {
               watchlist.map((item) => {
                 const isHazardous = item.is_hazardous;
                 const approachDate = new Date(item.close_approach_date);
-                const diffDays = Math.ceil((approachDate.getTime() - nowMs) / (1000 * 60 * 60 * 24));
+                const diffDays = Math.ceil((approachDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
                 const isApproachingSoon = diffDays >= 0 && diffDays <= 7;
 
                 return (
                   <div
                     key={item.id}
-                    className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                      isHazardous
-                        ? 'bg-rose-500/[0.06] border-rose-500/25 hover:border-rose-400/45'
-                        : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20'
-                    }`}
+                    className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isHazardous
+                      ? 'bg-rose-500/[0.06] border-rose-500/25 hover:border-rose-400/45'
+                      : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20'
+                      }`}
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">

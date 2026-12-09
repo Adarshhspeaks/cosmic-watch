@@ -11,6 +11,7 @@ import { AsteroidBelts } from './AsteroidBelts';
 import { AsteroidOrbit } from './AsteroidOrbit';
 import { AsteroidMesh } from './AsteroidMesh';
 import { CameraFocus } from './CameraFocus';
+import { CoordinateGrid } from './CoordinateGrid';
 
 export const SpaceScene: React.FC = () => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -24,6 +25,7 @@ export const SpaceScene: React.FC = () => {
     showMoonOrbits,
     showAsteroidBelt,
     showLabels,
+    showGrid,
     selectAsteroid,
     setHoveredAsteroid,
     selectCelestialBody,
@@ -79,6 +81,9 @@ export const SpaceScene: React.FC = () => {
 
         {/* Camera Smooth Lerp Controller */}
         <CameraFocus controlsRef={controlsRef} />
+
+        {/* Optional Ecliptic Coordinate & Distance Grid */}
+        {showGrid && <CoordinateGrid showLabels={showLabels} />}
 
         {/* Centerpiece: Radiant Sun (Sol) */}
         <Sun
