@@ -28,7 +28,9 @@ export const ExplorerPanel: React.FC = () => {
     asteroids
   } = useAsteroid();
 
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  );
   const [activeTab, setActiveTab] = useState<'flybys' | 'filter'>('flybys');
 
   const hasActiveFilters = searchQuery.trim().length > 0 || hazardousOnly || diameterMinMeters > 0;
@@ -106,7 +108,7 @@ export const ExplorerPanel: React.FC = () => {
               className="border-t border-white/[0.08] overflow-hidden"
             >
               {activeTab === 'flybys' ? (
-                <div className="p-2.5 space-y-1.5 max-h-60 overflow-y-auto">
+                <div className="p-2.5 space-y-1.5 max-h-48 sm:max-h-60 overflow-y-auto">
                   {closeApproaches.length === 0 ? (
                     <div className="py-6 text-center text-xs text-slate-400">
                       No close approach data available.

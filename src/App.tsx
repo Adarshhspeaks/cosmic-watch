@@ -144,8 +144,10 @@ const MainDashboard: React.FC = () => {
     selectMoon
   ]);
 
+  const hasRightDrawer = Boolean(selectedCelestialBody || selectedMoon);
+
   return (
-    <div className="relative w-full h-full min-h-screen bg-[#02050d] overflow-hidden">
+    <div className="relative w-full h-[100dvh] bg-[#02050d] overflow-hidden">
       {/* 3D WebGL Heliocentric Space Scene */}
       <SpaceScene />
 
@@ -172,7 +174,7 @@ const MainDashboard: React.FC = () => {
       )}
 
       {/* Zero-Overlap Responsive HUD Shell */}
-      <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4 gap-2.5">
+      <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] gap-2 sm:gap-2.5">
         {/* TOP AREA: Command Bar + Category Filter + Guided Tour Pill + Alerts */}
         <div className="flex-none flex flex-col items-center gap-2">
           <TopNav
@@ -216,8 +218,12 @@ const MainDashboard: React.FC = () => {
 
         {/* MIDDLE AREA: Left Explorer/Dossier — Open 3D Viewport — Right Celestial Drawer */}
         <div className="flex-1 min-h-0 flex items-stretch justify-between gap-3">
-          {/* Left Column */}
-          <div className="flex flex-col justify-start gap-2.5 min-h-0 w-full max-w-[360px] pointer-events-none">
+          {/* Left Column (hidden on mobile when CelestialDrawer is open so drawers never collide) */}
+          <div
+            className={`${
+              hasRightDrawer ? 'hidden md:flex' : 'flex'
+            } flex-col justify-end md:justify-start gap-2.5 min-h-0 w-full md:max-w-[360px] pointer-events-none`}
+          >
             {selectedAsteroid ? <AsteroidEyesCard /> : <ExplorerPanel />}
           </div>
 
@@ -225,13 +231,17 @@ const MainDashboard: React.FC = () => {
           <div className="hidden md:block flex-1" />
 
           {/* Right Column: Celestial Body Drawer */}
-          <div className="flex items-stretch justify-end min-h-0 pointer-events-none">
+          <div
+            className={`${
+              hasRightDrawer ? 'flex w-full md:w-auto' : 'hidden md:flex'
+            } items-end md:items-stretch justify-end min-h-0 pointer-events-none`}
+          >
             <CelestialDrawer />
           </div>
         </div>
 
         {/* BOTTOM AREA: Miniature Orrery + Slim Time Scrubber + Legend */}
-        <div className="flex-none flex items-end justify-between gap-3">
+        <div className="flex-none flex items-end justify-between gap-2 sm:gap-3">
           <div className="hidden lg:block w-10 shrink-0" />
 
           <div className="flex-1 flex flex-col items-center gap-1.5 min-w-0">

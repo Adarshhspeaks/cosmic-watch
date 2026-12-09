@@ -62,7 +62,7 @@ export const CelestialDrawer: React.FC = () => {
         animate={{ x: 0, opacity: 1 }}
         exit={{ x: 24, opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-        className="w-[360px] max-w-[92vw] h-full max-h-full pointer-events-auto flex flex-col min-h-0"
+        className="w-full sm:w-[360px] max-h-[54dvh] md:h-full md:max-h-full pointer-events-auto flex flex-col min-h-0"
       >
         <div className="h-full flex flex-col rounded-2xl overflow-hidden hud-panel">
           {/* Header with Miniature Planet Orb */}

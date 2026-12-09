@@ -28,8 +28,8 @@ export const CategoryTabs: React.FC = () => {
   };
 
   return (
-    <nav className="pointer-events-auto max-w-full">
-      <div className="hud-panel p-1 rounded-full flex items-center gap-0.5 text-xs overflow-x-auto scrollbar-none">
+    <nav className="pointer-events-auto max-w-[94vw] sm:max-w-full">
+      <div className="hud-panel p-1 rounded-full flex items-center gap-0.5 text-[11px] sm:text-xs overflow-x-auto scrollbar-none touch-pan-x">
         {categories.map((cat) => {
           const isActive = selectedCategory === cat.id;
 
@@ -37,7 +37,7 @@ export const CategoryTabs: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => handleSelect(cat.id)}
-              className={`relative px-3.5 py-1.5 rounded-full flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors ${
+              className={`relative px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors ${
                 isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
               }`}
             >

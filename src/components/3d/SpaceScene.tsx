@@ -36,7 +36,7 @@ export const SpaceScene: React.FC = () => {
   } = useAsteroid();
 
   return (
-    <div id="cosmic-watch-scene" className="w-full h-full absolute inset-0 bg-[#02050d] overflow-hidden select-none">
+    <div id="cosmic-watch-scene" className="w-full h-full absolute inset-0 bg-[#02050d] overflow-hidden select-none touch-none">
       <Canvas
         camera={{ position: [0, 58, 88], fov: 45, near: 0.1, far: 3500 }}
         gl={{
@@ -77,13 +77,17 @@ export const SpaceScene: React.FC = () => {
         <OrbitControls
           ref={controlsRef}
           enableDamping
-          dampingFactor={0.06}
+          dampingFactor={0.07}
           rotateSpeed={0.7}
           zoomSpeed={0.9}
           panSpeed={0.6}
           minDistance={1.8}
           maxDistance={550}
           maxPolarAngle={Math.PI / 2 + 0.3}
+          touches={{
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN
+          }}
         />
 
         {/* Camera Smooth Lerp Controller */}

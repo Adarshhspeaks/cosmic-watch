@@ -42,23 +42,23 @@ export const TimeScrubber: React.FC = () => {
 
   return (
     <div className="pointer-events-auto w-full max-w-xl">
-      <div className="hud-panel px-3.5 py-2 rounded-2xl flex flex-col gap-1.5">
+      <div className="hud-panel px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl flex flex-col gap-1.5">
         {/* Top Row: Timestamp + Compact Playback Controls */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-mono-hud font-semibold text-white">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs min-w-0">
+            <span className="font-mono-hud font-semibold text-white whitespace-nowrap">
               {dateFormatted}
             </span>
-            <span className="font-mono-hud text-slate-400 text-[11px]">
+            <span className="hidden sm:inline font-mono-hud text-slate-400 text-[11px] whitespace-nowrap">
               {timeFormatted} UTC
             </span>
           </div>
 
-          <div className="flex items-center gap-0.5 bg-white/[0.04] rounded-full border border-white/[0.08] p-0.5 text-[11px] font-mono-hud">
+          <div className="flex items-center gap-0.5 bg-white/[0.04] rounded-full border border-white/[0.08] p-0.5 text-[10px] sm:text-[11px] font-mono-hud shrink-0">
             <button
               onClick={() => handleSpeedChange(-10)}
               title="Reverse 10x"
-              className={`px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
+              className={`hidden sm:flex px-2 py-0.5 rounded-full transition-colors items-center gap-0.5 ${
                 timeSpeed === -10 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -69,7 +69,7 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={() => handleSpeedChange(-1)}
               title="Reverse 1x"
-              className={`px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 sm:px-2 py-0.5 rounded-full transition-colors ${
                 timeSpeed === -1 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -101,7 +101,7 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={() => handleSpeedChange(1)}
               title="Real-Time 1x"
-              className={`px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 sm:px-2 py-0.5 rounded-full transition-colors ${
                 timeSpeed === 1 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -111,18 +111,18 @@ export const TimeScrubber: React.FC = () => {
             <button
               onClick={() => handleSpeedChange(10)}
               title="Forward 10x"
-              className={`px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
+              className={`px-1.5 sm:px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
                 timeSpeed === 10 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >
               <span>10x</span>
-              <FastForward className="w-2.5 h-2.5" />
+              <FastForward className="w-2.5 h-2.5 hidden sm:inline" />
             </button>
 
             <button
               onClick={() => handleSpeedChange(50)}
               title="Warp 50x"
-              className={`px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
+              className={`hidden sm:flex px-2 py-0.5 rounded-full transition-colors items-center gap-0.5 ${
                 timeSpeed === 50 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
               }`}
             >

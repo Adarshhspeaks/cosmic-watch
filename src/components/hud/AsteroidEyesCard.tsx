@@ -134,7 +134,7 @@ export const AsteroidEyesCard: React.FC = () => {
   };
 
   return (
-    <div className="pointer-events-auto w-full sm:w-[360px] max-h-full flex flex-col min-h-0">
+    <div className="pointer-events-auto w-full sm:w-[360px] max-h-[54dvh] md:max-h-full flex flex-col min-h-0">
       {/* Breadcrumb Back Pill */}
       <motion.button
         initial={{ opacity: 0, x: -8 }}
@@ -152,28 +152,25 @@ export const AsteroidEyesCard: React.FC = () => {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.98 }}
         transition={{ type: 'spring', damping: 26, stiffness: 260 }}
-        className={`rounded-2xl p-4 sm:p-5 text-white relative flex flex-col min-h-0 overflow-hidden ${
-          isHazardous ? 'hud-panel-hazard' : 'hud-panel'
-        }`}
+        className={`rounded-2xl p-4 sm:p-5 text-white relative flex flex-col min-h-0 overflow-hidden ${isHazardous ? 'hud-panel-hazard' : 'hud-panel'
+          }`}
       >
         {/* Top Accent Hairline */}
         <div
-          className={`absolute top-0 left-6 right-6 h-px ${
-            isHazardous
+          className={`absolute top-0 left-6 right-6 h-px ${isHazardous
               ? 'bg-gradient-to-r from-transparent via-rose-400/70 to-transparent'
               : 'bg-gradient-to-r from-transparent via-sky-400/60 to-transparent'
-          }`}
+            }`}
         />
 
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-3.5 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${
-                isHazardous
+              className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${isHazardous
                   ? 'bg-rose-500/10 border-rose-400/30 text-rose-400'
                   : 'bg-sky-500/10 border-sky-400/25 text-sky-300'
-              }`}
+                }`}
             >
               <Orbit className="w-4 h-4" />
             </div>
@@ -225,9 +222,8 @@ export const AsteroidEyesCard: React.FC = () => {
                 soundFx.playBlip(700);
                 setActiveTab(tab.id);
               }}
-              className={`relative font-medium transition-colors ${
-                activeTab === tab.id ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-              }`}
+              className={`relative font-medium transition-colors ${activeTab === tab.id ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
             >
               <span>{tab.label}</span>
               {activeTab === tab.id && (
@@ -277,9 +273,8 @@ export const AsteroidEyesCard: React.FC = () => {
                         soundFx.playBlip(650);
                         setSlideIndex(i);
                       }}
-                      className={`h-1.5 rounded-full transition-all ${
-                        slideIndex === i ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/20 hover:bg-white/40'
-                      }`}
+                      className={`h-1.5 rounded-full transition-all ${slideIndex === i ? 'w-5 bg-sky-400' : 'w-1.5 bg-white/20 hover:bg-white/40'
+                        }`}
                     />
                   ))}
                 </div>
@@ -408,9 +403,8 @@ export const AsteroidEyesCard: React.FC = () => {
                       />
                       {/* Asteroid Marker */}
                       <div
-                        className={`absolute -translate-x-1/2 w-2.5 h-2.5 rounded-full border border-[#02050d] ${
-                          isHazardous ? 'bg-rose-400 shadow-[0_0_8px_#f43f5e]' : 'bg-amber-300 shadow-[0_0_8px_#fbbf24]'
-                        }`}
+                        className={`absolute -translate-x-1/2 w-2.5 h-2.5 rounded-full border border-[#02050d] ${isHazardous ? 'bg-rose-400 shadow-[0_0_8px_#f43f5e]' : 'bg-amber-300 shadow-[0_0_8px_#fbbf24]'
+                          }`}
                         style={{ left: `${astPct}%` }}
                         title={`Flyby at ${missLd.toFixed(2)} LD`}
                       />
@@ -446,11 +440,10 @@ export const AsteroidEyesCard: React.FC = () => {
         <div className="flex items-center gap-2 pt-3.5 mt-3.5 border-t border-white/10 shrink-0">
           <button
             onClick={handleWatchToggle}
-            className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium transition-all border ${
-              isWatched
+            className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium transition-all border ${isWatched
                 ? 'hud-btn-primary'
                 : 'hud-btn'
-            }`}
+              }`}
           >
             <Bookmark className={`w-3.5 h-3.5 ${isWatched ? 'fill-current' : ''}`} />
             <span>{isWatched ? 'On Watchlist' : 'Add to Watchlist'}</span>
