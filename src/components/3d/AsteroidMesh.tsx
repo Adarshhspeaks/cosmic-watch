@@ -9,7 +9,9 @@ import {
   createAsteroidGeometry,
   getAsteroidTexture,
   getAsteroidBumpMap,
-  type AsteroidSurfaceType
+  getAsteroidRoughnessMap,
+  type AsteroidSurfaceType,
+  type AsteroidMorphology
 } from '../../services/textureGenerator';
 
 interface AsteroidMeshProps {
@@ -57,7 +59,6 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
   const meshRef = useRef<THREE.Group>(null);
   const rockRef = useRef<THREE.Mesh>(null);
   const moonletRef = useRef<THREE.Mesh>(null);
-  const glowRef = useRef<THREE.Mesh>(null);
 
   const isHazardous = asteroid.is_potentially_hazardous_asteroid;
   const isMission = asteroid.category === 'missions';
@@ -80,16 +81,16 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
   // Determine surface type & morphology based on real NASA / JAXA mission targets
   const { surfaceType, morphology } = useMemo<{
     surfaceType: AsteroidSurfaceType;
-    morphology: 'oblong' | 'boulder' | 'contact_binary' | 'faceted';
+    morphology: AsteroidMorphology;
   }>(() => {
-    if (asteroid.id === '101955') return { surfaceType: 'bennu', morphology: 'boulder' };
-    if (asteroid.id === '162173') return { surfaceType: 'ryugu', morphology: 'boulder' };
-    if (asteroid.id === '433') return { surfaceType: 'eros', morphology: 'oblong' };
-    if (asteroid.id === '951' || asteroid.id === '243') return { surfaceType: 'gaspra', morphology: 'oblong' };
+    if (asteroid.id === '101955') return { surfaceType: 'bennu', morphology: 'diamond_top' };
+    if (asteroid.id === '162173') return { surfaceType: 'ryugu', morphology: 'diamond_top' };
+    if (asteroid.id === '433') return { surfaceType: 'eros', morphology: 'contact_binary' };
+    if (asteroid.id === '951' || asteroid.id === '243') return { surfaceType: 'gaspra', morphology: 'faceted' };
     if (asteroid.id === '16') return { surfaceType: 'psyche', morphology: 'faceted' };
-    if (asteroid.id === '65803') return { surfaceType: 'rubble', morphology: 'oblong' };
-    if (asteroid.id === '99942') return { surfaceType: 'apophis', morphology: 'oblong' };
-    if (isHazardous) return { surfaceType: 'stony', morphology: 'oblong' };
+    if (asteroid.id === '65803') return { surfaceType: 'rubble', morphology: 'boulder' };
+    if (asteroid.id === '99942') return { surfaceType: 'apophis', morphology: 'contact_binary' };
+    if (isHazardous) return { surfaceType: 'stony', morphology: 'contact_binary' };
     const ecc = asteroid.computedOrbit?.eccentricity || 0.15;
     return {
       surfaceType: ecc > 0.35 ? 'carbonaceous' : 'stony',
@@ -97,25 +98,26 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
     };
   }, [asteroid.id, isHazardous, asteroid.computedOrbit?.eccentricity]);
 
-  // Procedural photorealistic asteroid 3D rock geometry
+  // Procedural cratered asteroid 3D rock geometry (high detail when selected)
   const radius = 0.38;
   const rockGeometry = useMemo(() => {
-    return createAsteroidGeometry(radius, seed % 1000, morphology);
-  }, [radius, seed, morphology]);
+    return createAsteroidGeometry(radius, seed % 1000, morphology, isSelected ? 'high' : 'low');
+  }, [radius, seed, morphology, isSelected]);
 
   // Binary companion asteroid geometry (Dimorphos)
   const moonletGeometry = useMemo(() => {
     if (!isBinary) return null;
-    return createAsteroidGeometry(0.14, (seed + 99) % 1000, 'boulder');
-  }, [isBinary, seed]);
+    return createAsteroidGeometry(0.14, (seed + 99) % 1000, 'boulder', isSelected ? 'high' : 'low');
+  }, [isBinary, seed, isSelected]);
 
   // Photographic high-resolution rock normal and bump maps
   const rockNormalMap = useMemo(() => getSharedRockNormalMap(), []);
   const rockBumpMap = useMemo(() => getSharedRockBumpMap(), []);
 
-  // Procedural photorealistic crater textures & bump maps
+  // Procedural crater textures, bump & roughness maps
   const texture = useMemo(() => getAsteroidTexture(surfaceType, seed % 1000), [surfaceType, seed]);
   const proceduralBumpMap = useMemo(() => getAsteroidBumpMap(seed % 1000), [seed]);
+  const roughnessMap = useMemo(() => getAsteroidRoughnessMap(seed % 1000), [seed]);
 
   // Update asteroid position and rotation along orbit curve
   useFrame((_, delta) => {
@@ -150,11 +152,6 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
         }
       }
     }
-
-    if (glowRef.current) {
-      const scale = 1.0 + Math.sin(Date.now() * 0.004) * 0.12;
-      glowRef.current.scale.set(scale, scale, scale);
-    }
   });
 
   const curPos = initialPos;
@@ -183,7 +180,7 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
         onHover(null);
       }}
     >
-      {/* Primary 3D Photorealistic Cratered Asteroid Rock */}
+      {/* Primary 3D Cratered Asteroid Rock */}
       <mesh
         ref={rockRef}
         geometry={rockGeometry}
@@ -193,12 +190,14 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
       >
         <meshStandardMaterial
           map={texture}
+          vertexColors
           normalMap={rockNormalMap}
-          normalScale={new THREE.Vector2(1.2, 1.2)}
-          bumpMap={rockBumpMap || proceduralBumpMap}
-          bumpScale={0.24}
-          roughness={0.92}
-          metalness={surfaceType === 'psyche' || surfaceType === 'metallic' ? 0.65 : 0.05}
+          normalScale={new THREE.Vector2(1.35, 1.35)}
+          bumpMap={proceduralBumpMap || rockBumpMap}
+          bumpScale={0.18}
+          roughnessMap={roughnessMap}
+          roughness={surfaceType === 'psyche' || surfaceType === 'metallic' ? 0.55 : 0.94}
+          metalness={surfaceType === 'psyche' || surfaceType === 'metallic' ? 0.65 : 0.04}
         />
       </mesh>
 
@@ -213,39 +212,30 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
         >
           <meshStandardMaterial
             map={texture}
+            vertexColors
             normalMap={rockNormalMap}
-            normalScale={new THREE.Vector2(1.1, 1.1)}
-            bumpMap={rockBumpMap || proceduralBumpMap}
-            bumpScale={0.18}
+            normalScale={new THREE.Vector2(1.15, 1.15)}
+            bumpMap={proceduralBumpMap || rockBumpMap}
+            bumpScale={0.14}
+            roughnessMap={roughnessMap}
             roughness={0.94}
-            metalness={0.05}
+            metalness={0.04}
           />
         </mesh>
       )}
 
-      {/* Target Marker Glow (only when not in close inspection) */}
-      {!isSelected && (
-        <mesh ref={glowRef}>
-          <sphereGeometry args={[0.55, 16, 16]} />
+      {/* NASA Reticle Target Ring (only shown on hover or selection) */}
+      {(isSelected || isHovered) && (
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.48, 0.54, 32]} />
           <meshBasicMaterial
             color={baseColor}
             transparent
-            opacity={isHovered ? 0.35 : 0.12}
-            depthWrite={false}
+            opacity={isSelected ? 0.85 : 0.65}
+            side={THREE.DoubleSide}
           />
         </mesh>
       )}
-
-      {/* NASA Reticle Target Ring */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.42, 0.48, 24]} />
-        <meshBasicMaterial
-          color={baseColor}
-          transparent
-          opacity={isSelected ? 0.95 : isHovered ? 0.8 : 0.28}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
 
       {/* Asteroid HUD Callout Marker */}
       {(isSelected || isHovered) && (

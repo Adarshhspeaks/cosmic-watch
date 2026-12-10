@@ -18,7 +18,7 @@ import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatDistance, formatVelocity } from '../../services/orbitMath';
 import { soundFx } from '../../services/soundEffects';
-import { AsteroidPreview3D } from './AsteroidPreview3D';
+import { ProceduralAsteroid3D } from '../3d/ProceduralAsteroid3D';
 import { SpotlightPanel } from '../common/MotionPrimitives';
 
 export const AsteroidEyesCard: React.FC = () => {
@@ -54,6 +54,36 @@ export const AsteroidEyesCard: React.FC = () => {
   else if (avgDiaMeters > 300) sizeComparison = '~300m (Eiffel Tower scale)';
   else if (avgDiaMeters > 90) sizeComparison = '~93m (Statue of Liberty scale)';
   else if (avgDiaMeters > 50) sizeComparison = '~70m (Boeing 747 scale)';
+
+  const proceduralProps = useMemo(() => {
+    if (!selectedAsteroid) {
+      return { size: 1, roughness: 45, craters: 22, elongation: 35, seed: 133742 };
+    }
+    let hash = 0;
+    const str = `${selectedAsteroid.id}_${selectedAsteroid.name}`;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    const seed = Math.abs(hash) || 42;
+    const size = Math.min(1.15, Math.max(0.85, 0.78 + Math.log10(Math.max(avgDiaMeters, 10)) * 0.1));
+    const id = selectedAsteroid.id;
+    const roughness =
+      id === '101955' || id === '162173' || id === '65803'
+        ? 58
+        : id === '16'
+        ? 30
+        : 38 + (seed % 24);
+    const craters = 14 + (seed % 18);
+    const elongation =
+      id === '433' || id === '99942'
+        ? 58
+        : id === '101955' || id === '162173'
+        ? 14
+        : 22 + (seed % 38);
+
+    return { size, roughness, craters, elongation, seed };
+  }, [selectedAsteroid, avgDiaMeters]);
 
   const slides = useMemo(() => {
     if (!selectedAsteroid) return [];
@@ -426,11 +456,12 @@ export const AsteroidEyesCard: React.FC = () => {
 
           {activeTab === 'model' && (
             <div className="space-y-2.5">
-              <AsteroidPreview3D
-                asteroidId={selectedAsteroid.id}
-                asteroidName={selectedAsteroid.name}
-                isHazardous={isHazardous}
-                category={selectedAsteroid.category}
+              <ProceduralAsteroid3D
+                size={proceduralProps.size}
+                roughness={proceduralProps.roughness}
+                craters={proceduralProps.craters}
+                elongation={proceduralProps.elongation}
+                seed={proceduralProps.seed}
               />
               <div className="flex items-center justify-between text-[11px] text-slate-400 px-1">
                 <span>Est. size: <strong className="text-slate-200 font-mono-hud">{avgDiaMeters} m</strong></span>

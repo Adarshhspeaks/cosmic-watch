@@ -343,10 +343,11 @@ export const AsteroidBelts: React.FC<AsteroidBeltsProps> = ({
             <mesh geometry={geo} castShadow receiveShadow>
               <meshStandardMaterial
                 map={tex}
+                vertexColors
                 bumpMap={bump}
                 bumpScale={0.16}
-                roughness={ast.id === 'psyche' ? 0.75 : 0.92}
-                metalness={ast.id === 'psyche' ? 0.7 : 0.08}
+                roughness={ast.id === 'psyche' ? 0.62 : 0.92}
+                metalness={ast.id === 'psyche' ? 0.7 : 0.05}
               />
             </mesh>
 

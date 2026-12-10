@@ -278,20 +278,113 @@ export function getMoonTexture(textureType: string = 'silicate'): THREE.CanvasTe
   return createTextureFromCanvas(canvas, key);
 }
 
-export type AsteroidSurfaceType = 'stony' | 'carbonaceous' | 'metallic' | 'rubble' | 'apophis' | 'bennu' | 'ryugu' | 'eros' | 'gaspra' | 'psyche' | 'vesta' | 'ceres';
+export type AsteroidSurfaceType =
+  | 'stony'
+  | 'carbonaceous'
+  | 'metallic'
+  | 'rubble'
+  | 'apophis'
+  | 'bennu'
+  | 'ryugu'
+  | 'eros'
+  | 'gaspra'
+  | 'psyche'
+  | 'vesta'
+  | 'ceres';
+
+export type AsteroidMorphology =
+  | 'oblong'
+  | 'boulder'
+  | 'contact_binary'
+  | 'faceted'
+  | 'diamond_top';
 
 // ----------------------------------------------------
-// 4. FAST ASTEROID TEXTURES (Cached by morphology type)
+// 3D SEAMLESS NOISE & CRATER HELPERS
+// ----------------------------------------------------
+function hash3(ix: number, iy: number, iz: number, seed: number): number {
+  const n = Math.sin(ix * 127.1 + iy * 311.7 + iz * 74.7 + seed * 19.19) * 43758.5453123;
+  return n - Math.floor(n);
+}
+
+function noise3D(x: number, y: number, z: number, seed: number = 42): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const iz = Math.floor(z);
+  const fx = x - ix;
+  const fy = y - iy;
+  const fz = z - iz;
+
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const w = fz * fz * (3 - 2 * fz);
+
+  const n000 = hash3(ix, iy, iz, seed);
+  const n100 = hash3(ix + 1, iy, iz, seed);
+  const n010 = hash3(ix, iy + 1, iz, seed);
+  const n110 = hash3(ix + 1, iy + 1, iz, seed);
+  const n001 = hash3(ix, iy, iz + 1, seed);
+  const n101 = hash3(ix + 1, iy, iz + 1, seed);
+  const n011 = hash3(ix, iy + 1, iz + 1, seed);
+  const n111 = hash3(ix + 1, iy + 1, iz + 1, seed);
+
+  const nx00 = n000 * (1 - u) + n100 * u;
+  const nx10 = n010 * (1 - u) + n110 * u;
+  const nx01 = n001 * (1 - u) + n101 * u;
+  const nx11 = n011 * (1 - u) + n111 * u;
+
+  const nxy0 = nx00 * (1 - v) + nx10 * v;
+  const nxy1 = nx01 * (1 - v) + nx11 * v;
+
+  return nxy0 * (1 - w) + nxy1 * w;
+}
+
+function fbm3D(x: number, y: number, z: number, octaves: number = 4, seed: number = 42): number {
+  let val = 0;
+  let amp = 0.5;
+  let freq = 1.0;
+  for (let i = 0; i < octaves; i++) {
+    val += amp * noise3D(x * freq, y * freq, z * freq, seed + i * 17.3);
+    freq *= 2.05;
+    amp *= 0.5;
+  }
+  return val;
+}
+
+function ridged3D(x: number, y: number, z: number, octaves: number = 3, seed: number = 42): number {
+  let val = 0;
+  let amp = 0.5;
+  let freq = 1.0;
+  for (let i = 0; i < octaves; i++) {
+    const n = noise3D(x * freq, y * freq, z * freq, seed + i * 29.7);
+    const r = 1.0 - Math.abs(n * 2.0 - 1.0);
+    val += amp * r * r;
+    freq *= 2.1;
+    amp *= 0.5;
+  }
+  return val;
+}
+
+function createSeededRand(seed: number) {
+  let s = (Math.abs(Math.floor(seed)) % 2147483646) + 1;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// ----------------------------------------------------
+// 4. HIGH-DETAIL ASTEROID TEXTURE, BUMP & ROUGHNESS MAPS
 // ----------------------------------------------------
 export function getAsteroidTexture(
   type: AsteroidSurfaceType = 'stony',
-  _seed: number = 42
+  seed: number = 42
 ): THREE.CanvasTexture {
-  const key = `asteroid_fast_${type}`;
+  const key = `asteroid_hq_${type}_${seed % 4}`;
   if (textureCache.has(key)) return textureCache.get(key)!;
 
-  const width = 256;
-  const height = 128;
+  const width = 512;
+  const height = 256;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -300,32 +393,91 @@ export function getAsteroidTexture(
   const imgData = ctx.createImageData(width, height);
   const data = imgData.data;
 
-  let baseR = 142, baseG = 137, baseB = 130;
-  if (type === 'bennu') { baseR = 48; baseG = 46; baseB = 44; }
-  else if (type === 'ryugu') { baseR = 54; baseG = 52; baseB = 50; }
-  else if (type === 'eros' || type === 'gaspra') { baseR = 158; baseG = 145; baseB = 132; }
-  else if (type === 'carbonaceous') { baseR = 62; baseG = 60; baseB = 58; }
-  else if (type === 'metallic' || type === 'psyche') { baseR = 168; baseG = 166; baseB = 164; }
-  else if (type === 'vesta') { baseR = 152; baseG = 148; baseB = 142; }
-  else if (type === 'ceres') { baseR = 92; baseG = 90; baseB = 88; }
+  let baseR = 145, baseG = 138, baseB = 128;
+  if (type === 'bennu') { baseR = 54; baseG = 52; baseB = 50; }
+  else if (type === 'ryugu') { baseR = 60; baseG = 57; baseB = 54; }
+  else if (type === 'apophis') { baseR = 148; baseG = 136; baseB = 122; }
+  else if (type === 'eros' || type === 'gaspra') { baseR = 166; baseG = 149; baseB = 130; }
+  else if (type === 'carbonaceous') { baseR = 66; baseG = 63; baseB = 60; }
+  else if (type === 'metallic' || type === 'psyche') { baseR = 164; baseG = 166; baseB = 172; }
+  else if (type === 'vesta') { baseR = 156; baseG = 152; baseB = 145; }
+  else if (type === 'ceres') { baseR = 96; baseG = 94; baseB = 92; }
+
+  const rand = createSeededRand(seed + type.length * 19);
+  const microCraters = Array.from({ length: 55 }, () => ({
+    u: rand(),
+    v: 0.12 + rand() * 0.76,
+    r: 0.014 + rand() * 0.036,
+    depth: 0.25 + rand() * 0.3
+  }));
+
+  const hasBrightBoulders = type === 'bennu' || type === 'ryugu' || type === 'rubble';
+  const boulders = hasBrightBoulders
+    ? Array.from({ length: 40 }, () => ({
+      u: rand(),
+      v: 0.15 + rand() * 0.7,
+      r: 0.006 + rand() * 0.012
+    }))
+    : [];
 
   for (let y = 0; y < height; y++) {
     const v = y / height;
+    const phi = v * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const cosPhi = Math.cos(phi);
+
     for (let x = 0; x < width; x++) {
       const u = x / width;
-      const noise1 = fbm(u * 6, v * 6, 2, 88);
-      const noise2 = smoothNoise(u * 20, v * 20, 99);
-      let brightness = 0.85 + (noise1 - 0.5) * 0.35 + (noise2 - 0.5) * 0.15;
+      const theta = u * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const ny = cosPhi;
+      const nz = sinPhi * Math.sin(theta);
 
-      // Ceres Occator Crater bright spot
-      if (type === 'ceres' && u > 0.48 && u < 0.52 && v > 0.44 && v < 0.48) {
-        brightness += 1.6;
+      // Seamless 3D regolith mottling + fine mineral grit
+      const macro = fbm3D(nx * 2.8, ny * 2.8, nz * 2.8, 4, seed + 11);
+      const ridge = ridged3D(nx * 5.2, ny * 5.2, nz * 5.2, 3, seed + 37);
+      const grit = noise3D(nx * 26, ny * 26, nz * 26, seed + 93);
+
+      let brightness = 0.78 + (macro - 0.5) * 0.36 + (ridge - 0.3) * 0.22 + (grit - 0.5) * 0.16;
+      let warmShift = (macro - 0.5) * 14;
+
+      // Micro-crater albedo bowls & bright ejecta rims
+      for (let c = 0; c < microCraters.length; c++) {
+        const cr = microCraters[c];
+        let du = Math.abs(u - cr.u);
+        if (du > 0.5) du = 1.0 - du;
+        const dv = (v - cr.v) * 0.65;
+        const dist = Math.sqrt(du * du + dv * dv) / cr.r;
+        if (dist < 1.0) {
+          brightness -= (1.0 - dist * dist) * cr.depth;
+        } else if (dist < 1.35) {
+          const rim = Math.sin(((dist - 1.0) / 0.35) * Math.PI);
+          brightness += rim * 0.18;
+        }
+      }
+
+      // Bright carbonate/breccia boulders (OSIRIS-REx / Hayabusa2 look)
+      for (let b = 0; b < boulders.length; b++) {
+        const bd = boulders[b];
+        let du = Math.abs(u - bd.u);
+        if (du > 0.5) du = 1.0 - du;
+        const dv = (v - bd.v) * 0.65;
+        const dist = Math.sqrt(du * du + dv * dv);
+        if (dist < bd.r) {
+          brightness += 0.65 * (1.0 - dist / bd.r);
+        }
+      }
+
+      // Ceres Occator Crater bright sodium carbonate faculae
+      if (type === 'ceres' && u > 0.47 && u < 0.53 && v > 0.43 && v < 0.49) {
+        const d = Math.hypot(u - 0.5, v - 0.46) / 0.03;
+        if (d < 1.0) brightness += 1.45 * (1.0 - d);
       }
 
       const idx = (y * width + x) * 4;
-      data[idx] = Math.min(255, Math.max(0, Math.round(baseR * brightness)));
-      data[idx + 1] = Math.min(255, Math.max(0, Math.round(baseG * brightness)));
-      data[idx + 2] = Math.min(255, Math.max(0, Math.round(baseB * brightness)));
+      data[idx] = Math.min(255, Math.max(0, Math.round(baseR * brightness + warmShift)));
+      data[idx + 1] = Math.min(255, Math.max(0, Math.round(baseG * brightness + warmShift * 0.4)));
+      data[idx + 2] = Math.min(255, Math.max(0, Math.round(baseB * brightness - warmShift * 0.3)));
       data[idx + 3] = 255;
     }
   }
@@ -334,8 +486,74 @@ export function getAsteroidTexture(
   return createTextureFromCanvas(canvas, key);
 }
 
-export function getAsteroidBumpMap(_seed: number = 42): THREE.CanvasTexture {
-  const key = 'asteroid_bump_master_fast';
+export function getAsteroidBumpMap(seed: number = 42): THREE.CanvasTexture {
+  const key = `asteroid_bump_hq_${seed % 4}`;
+  if (textureCache.has(key)) return textureCache.get(key)!;
+
+  const width = 512;
+  const height = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+
+  const imgData = ctx.createImageData(width, height);
+  const data = imgData.data;
+
+  const rand = createSeededRand(seed + 101);
+  const microCraters = Array.from({ length: 65 }, () => ({
+    u: rand(),
+    v: 0.1 + rand() * 0.8,
+    r: 0.012 + rand() * 0.032
+  }));
+
+  for (let y = 0; y < height; y++) {
+    const v = y / height;
+    const phi = v * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const cosPhi = Math.cos(phi);
+
+    for (let x = 0; x < width; x++) {
+      const u = x / width;
+      const theta = u * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const ny = cosPhi;
+      const nz = sinPhi * Math.sin(theta);
+
+      const coarse = fbm3D(nx * 4.5, ny * 4.5, nz * 4.5, 4, seed + 52);
+      const ridge = ridged3D(nx * 9.0, ny * 9.0, nz * 9.0, 3, seed + 77);
+      const grit = noise3D(nx * 32, ny * 32, nz * 32, seed + 123);
+
+      let h = coarse * 0.48 + ridge * 0.36 + grit * 0.16;
+
+      for (let c = 0; c < microCraters.length; c++) {
+        const cr = microCraters[c];
+        let du = Math.abs(u - cr.u);
+        if (du > 0.5) du = 1.0 - du;
+        const dv = (v - cr.v) * 0.65;
+        const dist = Math.sqrt(du * du + dv * dv) / cr.r;
+        if (dist < 1.0) {
+          h -= (1.0 - dist * dist) * 0.28;
+        } else if (dist < 1.3) {
+          h += Math.sin(((dist - 1.0) / 0.3) * Math.PI) * 0.12;
+        }
+      }
+
+      const val = Math.min(255, Math.max(0, Math.round(h * 235 + 15)));
+      const idx = (y * width + x) * 4;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return createTextureFromCanvas(canvas, key);
+}
+
+export function getAsteroidRoughnessMap(seed: number = 42): THREE.CanvasTexture {
+  const key = `asteroid_rough_hq_${seed % 4}`;
   if (textureCache.has(key)) return textureCache.get(key)!;
 
   const width = 256;
@@ -349,12 +567,19 @@ export function getAsteroidBumpMap(_seed: number = 42): THREE.CanvasTexture {
   const data = imgData.data;
 
   for (let y = 0; y < height; y++) {
-    const v = y / height;
-    for (let x = 0; x < width; x++) {
-      const u = x / width;
-      const rockNoise = fbm(u * 8, v * 8, 3, 52);
-      const val = Math.min(255, Math.max(0, Math.round(rockNoise * 200 + 40)));
+    const phi = (y / height) * Math.PI;
+    const sinPhi = Math.sin(phi);
+    const cosPhi = Math.cos(phi);
 
+    for (let x = 0; x < width; x++) {
+      const theta = (x / width) * Math.PI * 2;
+      const nx = sinPhi * Math.cos(theta);
+      const ny = cosPhi;
+      const nz = sinPhi * Math.sin(theta);
+
+      const n = fbm3D(nx * 6, ny * 6, nz * 6, 3, seed + 211);
+      // Mostly matte regolith (200-248), slightly smoother exposed rock (165-200)
+      const val = Math.min(255, Math.max(150, Math.round(170 + n * 85)));
       const idx = (y * width + x) * 4;
       data[idx] = val;
       data[idx + 1] = val;
@@ -368,66 +593,176 @@ export function getAsteroidBumpMap(_seed: number = 42): THREE.CanvasTexture {
 }
 
 // ----------------------------------------------------
-// 5. CACHED FAST 3D ASTEROID GEOMETRY GENERATOR
+// 5. HIGH-DETAIL CRATERED 3D ASTEROID GEOMETRY GENERATOR
 // ----------------------------------------------------
 export function createAsteroidGeometry(
   radius: number = 0.38,
   seed: number = 42,
-  morphology: 'oblong' | 'boulder' | 'contact_binary' | 'faceted' = 'oblong'
+  morphology: AsteroidMorphology = 'oblong',
+  detail: 'low' | 'high' = 'high'
 ): THREE.BufferGeometry {
-  const cacheKey = `${morphology}_${seed % 5}`;
+  const segW = detail === 'high' ? 64 : 34;
+  const segH = detail === 'high' ? 48 : 26;
+  const cacheKey = `${morphology}_${seed % 8}_${detail}`;
   if (geoCache.has(cacheKey)) {
     const cached = geoCache.get(cacheKey)!.clone();
     cached.scale(radius, radius, radius);
     return cached;
   }
 
-  // Fast level of detail (detail = 2 -> 162 vertices)
-  const geo = new THREE.IcosahedronGeometry(1.0, 2);
+  // Indexed smooth sphere gives shared normals & seamless equirectangular UVs
+  const geo = new THREE.SphereGeometry(1.0, segW, segH);
   const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
   const v = new THREE.Vector3();
   const normal = new THREE.Vector3();
 
-  let scaleX = 1.35;
-  let scaleY = 0.90;
-  let scaleZ = 0.75;
+  // Triaxial ellipsoid ratios per morphology
+  let scaleX = 1.38;
+  let scaleY = 0.88;
+  let scaleZ = 0.78;
 
   if (morphology === 'contact_binary') {
-    scaleX = 1.65;
-    scaleY = 0.85;
-    scaleZ = 0.85;
+    scaleX = 1.68;
+    scaleY = 0.86;
+    scaleZ = 0.82;
+  } else if (morphology === 'diamond_top') {
+    scaleX = 1.06;
+    scaleY = 0.86;
+    scaleZ = 1.04;
   } else if (morphology === 'boulder') {
     scaleX = 1.12;
     scaleY = 0.96;
     scaleZ = 0.92;
+  } else if (morphology === 'faceted') {
+    scaleX = 1.24;
+    scaleY = 0.94;
+    scaleZ = 0.88;
   }
+
+  // Generate 16 deterministic 3D impact craters on unit sphere
+  const rand = createSeededRand(seed + 313);
+  const craters = Array.from({ length: 16 }, (_, idx) => {
+    const z = rand() * 2 - 1;
+    const phi = rand() * Math.PI * 2;
+    const rXY = Math.sqrt(Math.max(0, 1 - z * z));
+    const isMajorBasin = idx === 0;
+    return {
+      cx: rXY * Math.cos(phi),
+      cy: z,
+      cz: rXY * Math.sin(phi),
+      radius: isMajorBasin ? 0.52 + rand() * 0.14 : 0.16 + rand() * 0.22,
+      depth: isMajorBasin ? 0.22 : 0.08 + rand() * 0.11
+    };
+  });
+
+  // Generate subtle surface boulder lumps for rubble-pile asteroids
+  const hasBoulders = morphology === 'diamond_top' || morphology === 'boulder';
+  const surfaceBoulders = hasBoulders
+    ? Array.from({ length: 18 }, () => {
+      const z = rand() * 2 - 1;
+      const phi = rand() * Math.PI * 2;
+      const rXY = Math.sqrt(Math.max(0, 1 - z * z));
+      return {
+        cx: rXY * Math.cos(phi),
+        cy: z,
+        cz: rXY * Math.sin(phi),
+        radius: 0.09 + rand() * 0.09,
+        height: 0.035 + rand() * 0.045
+      };
+    })
+    : [];
 
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
     normal.copy(v).normalize();
 
-    const nx = normal.x * 2.0;
-    const ny = normal.y * 2.0;
-    const nz = normal.z * 2.0;
+    const nx = normal.x;
+    const ny = normal.y;
+    const nz = normal.z;
 
-    const noise1 = (Math.sin(nx * 1.5 + seed) * Math.cos(ny * 1.5) * Math.sin(nz * 1.5)) * 0.20;
-    const noise2 = (Math.sin(nx * 3.5) * Math.cos(ny * 3.5)) * 0.08;
+    // Multi-octave 3D rock undulation + sharp ridged fractures
+    const baseShape = (fbm3D(nx * 1.9, ny * 1.9, nz * 1.9, 4, seed) - 0.5) * 0.42;
+    const ridges = (ridged3D(nx * 3.4, ny * 3.4, nz * 3.4, 3, seed + 41) - 0.35) * 0.16;
+    const micro = (noise3D(nx * 8.5, ny * 8.5, nz * 8.5, seed + 79) - 0.5) * 0.05;
 
-    let radialDisplacement = 1.0 + (noise1 + noise2);
+    let radial = 1.0 + baseShape + ridges + micro;
+    let ao = 0.88 + ridges * 0.45 + baseShape * 0.3;
 
-    if (morphology === 'contact_binary') {
-      const neckFactor = 1.0 - Math.exp(-Math.pow(v.x / 0.5, 2)) * 0.35;
-      radialDisplacement *= neckFactor;
+    // Morphology-specific macroscopic silhouette
+    if (morphology === 'diamond_top') {
+      // Ryugu / Bennu spinning-top equatorial bulge
+      const eqBulge = Math.exp(-(ny * ny) / 0.085) * 0.15;
+      radial += eqBulge;
+      ao += eqBulge * 0.5;
+    } else if (morphology === 'contact_binary') {
+      // Apophis / Eros bilobed peanut waist + slight bend
+      const waist = Math.exp(-(nx * nx) / 0.16) * 0.32;
+      const lobeAsymmetry = nx * 0.08;
+      radial = radial * (1.0 - waist) + lobeAsymmetry;
+      ao -= waist * 0.35;
+    } else if (morphology === 'faceted') {
+      // Angular cleaved facets (Psyche / Gaspra)
+      const facetSnap = Math.round(ridged3D(nx * 2.2, ny * 2.2, nz * 2.2, 2, seed + 7) * 5) / 5;
+      radial += (facetSnap - 0.4) * 0.14;
     }
 
-    v.copy(normal).multiplyScalar(radialDisplacement);
+    // Apply 3D crater bowls & raised ejecta rims
+    for (let c = 0; c < craters.length; c++) {
+      const cr = craters[c];
+      const dx = nx - cr.cx;
+      const dy = ny - cr.cy;
+      const dz = nz - cr.cz;
+      const chordDist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      const t = chordDist / cr.radius;
+
+      if (t < 1.0) {
+        // Smooth parabolic crater bowl
+        const bowl = (1.0 - t * t) * cr.depth;
+        radial -= bowl;
+        ao -= bowl * 1.45;
+      } else if (t < 1.38) {
+        // Raised crater rim
+        const rimWave = Math.sin(((t - 1.0) / 0.38) * Math.PI);
+        const rim = rimWave * cr.depth * 0.32;
+        radial += rim;
+        ao += rim * 1.2;
+      }
+    }
+
+    // Apply surface boulders for rubble-pile morphologies
+    for (let b = 0; b < surfaceBoulders.length; b++) {
+      const bd = surfaceBoulders[b];
+      const dx = nx - bd.cx;
+      const dy = ny - bd.cy;
+      const dz = nz - bd.cz;
+      const t = Math.sqrt(dx * dx + dy * dy + dz * dz) / bd.radius;
+      if (t < 1.0) {
+        const bump = (1.0 - t * t) * bd.height;
+        radial += bump;
+        ao += bump * 1.1;
+      }
+    }
+
+    v.copy(normal).multiplyScalar(Math.max(0.45, radial));
     v.x *= scaleX;
     v.y *= scaleY;
+    if (morphology === 'contact_binary') {
+      // Gentle natural curvature along long axis
+      v.y += Math.pow(nx, 2) * 0.14;
+    }
     v.z *= scaleZ;
 
     pos.setXYZ(i, v.x, v.y, v.z);
+
+    // Baked Ambient Occlusion in vertex colors
+    const shade = Math.min(1.12, Math.max(0.48, ao));
+    colors[i * 3] = shade;
+    colors[i * 3 + 1] = shade;
+    colors[i * 3 + 2] = shade;
   }
 
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
   geoCache.set(cacheKey, geo);
 

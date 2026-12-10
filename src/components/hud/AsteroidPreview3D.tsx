@@ -6,7 +6,9 @@ import {
   createAsteroidGeometry,
   getAsteroidTexture,
   getAsteroidBumpMap,
-  type AsteroidSurfaceType
+  getAsteroidRoughnessMap,
+  type AsteroidSurfaceType,
+  type AsteroidMorphology
 } from '../../services/textureGenerator';
 import { Eye, RotateCw } from 'lucide-react';
 
@@ -38,32 +40,17 @@ const AsteroidRockMesh: React.FC<{
 
   const { surfaceType, morphology } = useMemo<{
     surfaceType: AsteroidSurfaceType;
-    morphology: 'oblong' | 'boulder' | 'contact_binary' | 'faceted';
+    morphology: AsteroidMorphology;
   }>(() => {
-    if (asteroidId === '101955') {
-      return { surfaceType: 'bennu', morphology: 'boulder' };
-    }
-    if (asteroidId === '162173') {
-      return { surfaceType: 'ryugu', morphology: 'boulder' };
-    }
-    if (asteroidId === '433') {
-      return { surfaceType: 'eros', morphology: 'oblong' };
-    }
-    if (asteroidId === '951' || asteroidId === '243') {
-      return { surfaceType: 'gaspra', morphology: 'oblong' };
-    }
-    if (asteroidId === '16') {
-      return { surfaceType: 'psyche', morphology: 'faceted' };
-    }
-    if (asteroidId === '65803' || category === 'missions') {
-      return { surfaceType: 'rubble', morphology: 'oblong' };
-    }
-    if (asteroidId === '99942') {
-      return { surfaceType: 'apophis', morphology: 'oblong' };
-    }
-    if (isHazardous) {
-      return { surfaceType: 'stony', morphology: 'oblong' };
-    }
+    if (asteroidId === '101955') return { surfaceType: 'bennu', morphology: 'diamond_top' };
+    if (asteroidId === '162173') return { surfaceType: 'ryugu', morphology: 'diamond_top' };
+    if (asteroidId === '433') return { surfaceType: 'eros', morphology: 'contact_binary' };
+    if (asteroidId === '951' || asteroidId === '243') return { surfaceType: 'gaspra', morphology: 'faceted' };
+    if (asteroidId === '16') return { surfaceType: 'psyche', morphology: 'faceted' };
+    if (asteroidId === '65803') return { surfaceType: 'rubble', morphology: 'boulder' };
+    if (asteroidId === '99942') return { surfaceType: 'apophis', morphology: 'contact_binary' };
+    if (category === 'missions') return { surfaceType: 'rubble', morphology: 'boulder' };
+    if (isHazardous) return { surfaceType: 'stony', morphology: 'contact_binary' };
     return { surfaceType: 'stony', morphology: 'oblong' };
   }, [asteroidId, isHazardous, category]);
 
@@ -83,39 +70,51 @@ const AsteroidRockMesh: React.FC<{
     return t;
   }, [textureLoader]);
 
-  const geo = useMemo(() => createAsteroidGeometry(1.35, seed % 1000, morphology), [seed, morphology]);
+  const geo = useMemo(
+    () => createAsteroidGeometry(1.15, seed % 1000, morphology, 'high'),
+    [seed, morphology]
+  );
   const tex = useMemo(() => getAsteroidTexture(surfaceType, seed % 1000), [surfaceType, seed]);
-  const bump = useMemo(() => getAsteroidBumpMap(seed % 1000), [seed]);
+  const proceduralBump = useMemo(() => getAsteroidBumpMap(seed % 1000), [seed]);
+  const roughnessMap = useMemo(() => getAsteroidRoughnessMap(seed % 1000), [seed]);
 
   const isBinary = asteroidId === '65803';
   const moonletGeo = useMemo(() => {
     if (!isBinary) return null;
-    return createAsteroidGeometry(0.48, (seed + 99) % 1000, 'boulder');
+    return createAsteroidGeometry(0.36, (seed + 99) % 1000, 'boulder', 'high');
   }, [isBinary, seed]);
 
   useFrame((_, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.45;
-      meshRef.current.rotation.x += delta * 0.15;
+      meshRef.current.rotation.y += delta * 0.28;
+      meshRef.current.rotation.x += delta * 0.08;
     }
     if (moonletRef.current) {
-      const angle = Date.now() * 0.0015;
-      moonletRef.current.position.set(Math.cos(angle) * 2.5, Math.sin(angle * 0.5) * 0.5, Math.sin(angle) * 2.5);
-      moonletRef.current.rotation.y += delta * 0.6;
+      const angle = Date.now() * 0.0014;
+      moonletRef.current.position.set(
+        Math.cos(angle) * 2.25,
+        Math.sin(angle * 0.5) * 0.4,
+        Math.sin(angle) * 2.25
+      );
+      moonletRef.current.rotation.y += delta * 0.55;
     }
   });
+
+  const isMetal = surfaceType === 'metallic' || surfaceType === 'psyche';
 
   return (
     <group>
       <mesh ref={meshRef} geometry={geo} castShadow receiveShadow>
         <meshStandardMaterial
           map={tex}
+          vertexColors
           normalMap={normalMap}
-          normalScale={new THREE.Vector2(1.3, 1.3)}
-          bumpMap={bumpMap || bump}
-          bumpScale={0.28}
-          roughness={0.92}
-          metalness={surfaceType === 'metallic' || surfaceType === 'psyche' ? 0.65 : 0.05}
+          normalScale={new THREE.Vector2(1.45, 1.45)}
+          bumpMap={proceduralBump || bumpMap}
+          bumpScale={0.18}
+          roughnessMap={roughnessMap}
+          roughness={isMetal ? 0.52 : 0.94}
+          metalness={isMetal ? 0.68 : 0.04}
         />
       </mesh>
 
@@ -123,12 +122,14 @@ const AsteroidRockMesh: React.FC<{
         <mesh ref={moonletRef} geometry={moonletGeo} castShadow receiveShadow>
           <meshStandardMaterial
             map={tex}
+            vertexColors
             normalMap={normalMap}
-            normalScale={new THREE.Vector2(1.1, 1.1)}
-            bumpMap={bumpMap || bump}
-            bumpScale={0.22}
-            roughness={0.94}
-            metalness={0.05}
+            normalScale={new THREE.Vector2(1.2, 1.2)}
+            bumpMap={proceduralBump || bumpMap}
+            bumpScale={0.14}
+            roughnessMap={roughnessMap}
+            roughness={0.95}
+            metalness={0.04}
           />
         </mesh>
       )}
@@ -138,33 +139,41 @@ const AsteroidRockMesh: React.FC<{
 
 export const AsteroidPreview3D: React.FC<AsteroidPreview3DProps> = (props) => {
   return (
-    <div className="relative w-full h-48 rounded-xl bg-gradient-to-b from-[#060b16] to-[#02050d] border border-white/10 overflow-hidden shadow-inner">
+    <div className="relative w-full h-52 rounded-xl bg-gradient-to-b from-[#060b16] to-[#02050d] border border-white/10 overflow-hidden shadow-inner">
       {/* 3D WebGL Canvas */}
       <Canvas
-        camera={{ position: [0, 1.1, 3.6], fov: 42 }}
+        camera={{ position: [0, 0.85, 3.65], fov: 40 }}
         gl={{
           antialias: true,
           alpha: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.1
+          toneMappingExposure: 1.12
         }}
       >
-        <ambientLight intensity={0.45} />
-        <directionalLight position={[4, 3, 3]} intensity={2.8} castShadow />
-        <pointLight position={[-3, -2, -2]} intensity={0.5} color="#38bdf8" />
+        {/* Dramatic Solar Terminator & Cool Rim Lighting */}
+        <ambientLight intensity={0.22} color="#cbd5e1" />
+        <directionalLight position={[5, 3.2, 3.5]} intensity={3.2} color="#fff7ed" castShadow />
+        <directionalLight position={[-4, -2.5, -3]} intensity={0.55} color="#38bdf8" />
         <AsteroidRockMesh {...props} />
-        <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
+        <OrbitControls
+          enableZoom
+          minDistance={2.1}
+          maxDistance={6.2}
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.08}
+        />
       </Canvas>
 
       {/* Subtle Overlay Pills */}
-      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/10 text-[10px] font-medium text-sky-300 backdrop-blur-md">
+      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/10 text-[10px] font-medium text-sky-300 backdrop-blur-md pointer-events-none">
         <Eye className="w-3 h-3 text-sky-400" />
         <span>3D Shape</span>
       </div>
 
-      <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/10 text-[10px] text-slate-400 backdrop-blur-md">
+      <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/10 text-[10px] text-slate-400 backdrop-blur-md pointer-events-none">
         <RotateCw className="w-2.5 h-2.5" />
-        <span>Drag to rotate</span>
+        <span>Drag · Scroll zoom</span>
       </div>
     </div>
   );
