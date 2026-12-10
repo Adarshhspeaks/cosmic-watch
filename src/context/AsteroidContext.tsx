@@ -6,12 +6,20 @@ import { fetchNeoWsFeed } from '../services/nasaApi';
 import { soundFx } from '../services/soundEffects';
 import { getPlanetPosition, PLANETS } from '../services/orbitMath';
 
+export interface HoveredTargetInfo {
+  name: string;
+  subtitle: string;
+  color: string;
+  isHazardous?: boolean;
+}
+
 interface AsteroidContextType {
   asteroids: AsteroidWithOrbit[];
   filteredAsteroids: AsteroidWithOrbit[];
   closeApproaches: AsteroidWithOrbit[];
   selectedAsteroid: AsteroidWithOrbit | null;
   hoveredAsteroid: AsteroidWithOrbit | null;
+  hoveredTarget: HoveredTargetInfo | null;
   selectedCelestialBody: CelestialBodyData | null;
   selectedMoon: MoonDef | null;
   loading: boolean;
@@ -49,6 +57,7 @@ interface AsteroidContextType {
   setShowLabels: (show: boolean) => void;
   setShowGrid: (show: boolean) => void;
   setHoveredAsteroid: (neo: AsteroidWithOrbit | null) => void;
+  setHoveredTarget: (target: HoveredTargetInfo | null) => void;
   selectAsteroid: (neo: AsteroidWithOrbit | null) => void;
   selectCelestialBody: (body: CelestialBodyData | null, pos?: [number, number, number]) => void;
   selectMoon: (moon: MoonDef | null, parentPlanet?: CelestialBodyData, pos?: [number, number, number]) => void;
@@ -70,6 +79,7 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [asteroids, setAsteroids] = useState<AsteroidWithOrbit[]>([]);
   const [selectedAsteroid, setSelectedAsteroid] = useState<AsteroidWithOrbit | null>(null);
   const [hoveredAsteroid, setHoveredAsteroid] = useState<AsteroidWithOrbit | null>(null);
+  const [hoveredBodyTarget, setHoveredBodyTarget] = useState<HoveredTargetInfo | null>(null);
   const [selectedCelestialBody, setSelectedCelestialBody] = useState<CelestialBodyData | null>(null);
   const [selectedMoon, setSelectedMoon] = useState<MoonDef | null>(null);
   const [loading, setLoading] = useState(true);
@@ -423,6 +433,20 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [asteroids]);
 
+  const hoveredTarget = useMemo<HoveredTargetInfo | null>(() => {
+    if (hoveredAsteroid) {
+      const missLd = hoveredAsteroid.close_approach_data?.[0]?.miss_distance?.lunar;
+      const dia = Math.round(hoveredAsteroid.estimated_diameter?.meters?.estimated_diameter_max || 0);
+      return {
+        name: hoveredAsteroid.name.replace(/[()]/g, ''),
+        subtitle: `~${dia}m${missLd ? ` · ${parseFloat(missLd).toFixed(1)} LD` : ''}`,
+        color: hoveredAsteroid.is_potentially_hazardous_asteroid ? '#fb7185' : '#38bdf8',
+        isHazardous: hoveredAsteroid.is_potentially_hazardous_asteroid
+      };
+    }
+    return hoveredBodyTarget;
+  }, [hoveredAsteroid, hoveredBodyTarget]);
+
   return (
     <AsteroidContext.Provider
       value={{
@@ -431,6 +455,7 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         closeApproaches,
         selectedAsteroid,
         hoveredAsteroid,
+        hoveredTarget,
         selectedCelestialBody,
         selectedMoon,
         loading,
@@ -469,6 +494,7 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setShowLabels,
         setShowGrid,
         setHoveredAsteroid,
+        setHoveredTarget: setHoveredBodyTarget,
         selectAsteroid,
         selectCelestialBody,
         selectMoon,

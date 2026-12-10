@@ -11,6 +11,7 @@ interface PlanetsProps {
   selectedBodyId?: string | null;
   onSelectPlanet: (data: CelestialBodyData, pos: [number, number, number]) => void;
   onSelectMoon?: (moon: MoonDef, planet: CelestialBodyData, pos: [number, number, number]) => void;
+  onHoverTarget?: (target: { name: string; subtitle: string; color: string } | null) => void;
 }
 
 export const Planets: React.FC<PlanetsProps> = ({
@@ -20,7 +21,8 @@ export const Planets: React.FC<PlanetsProps> = ({
   showLabels = true,
   selectedBodyId,
   onSelectPlanet,
-  onSelectMoon
+  onSelectMoon,
+  onHoverTarget
 }) => {
   // Exclude Earth because it has its own dedicated high-res Earth.tsx component
   const otherPlanets = useMemo(() => PLANETS.filter((p) => p.id !== 'earth'), []);
@@ -38,6 +40,7 @@ export const Planets: React.FC<PlanetsProps> = ({
           isSelected={selectedBodyId === planet.id}
           onSelectPlanet={onSelectPlanet}
           onSelectMoon={onSelectMoon}
+          onHoverTarget={onHoverTarget}
         />
       ))}
     </group>

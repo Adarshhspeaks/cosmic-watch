@@ -1,0 +1,18 @@
+{
+  "name": "Cosmic Watch — 3D NEO Tracker",
+  "short_name": "Cosmic Watch",
+  "description": "Real-time NASA 3D Solar System & Near-Earth Object (NEO) radar with Keplerian orbital telemetry.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#02050d",
+  "theme_color": "#02050d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

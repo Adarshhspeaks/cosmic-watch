@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -20,6 +20,7 @@ interface EarthProps {
   isSelected?: boolean;
   onSelectEarth?: (data: CelestialBodyData, pos: [number, number, number]) => void;
   onSelectMoon?: (moon: MoonDef, planet: CelestialBodyData, pos: [number, number, number]) => void;
+  onHoverTarget?: (target: { name: string; subtitle: string; color: string } | null) => void;
 }
 
 export const Earth: React.FC<EarthProps> = ({
@@ -29,8 +30,10 @@ export const Earth: React.FC<EarthProps> = ({
   showLabels = true,
   isSelected = false,
   onSelectEarth,
-  onSelectMoon
+  onSelectMoon,
+  onHoverTarget
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
   const earthDef = PLANETS[2];
   const earthData = CELESTIAL_BODIES.earth;
   const moonDef = earthData?.moons?.[0];
@@ -116,7 +119,31 @@ export const Earth: React.FC<EarthProps> = ({
             onSelectEarth(earthData, getEarthPositionAtDays(simulationDays));
           }
         }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = 'pointer';
+          setIsHovered(true);
+          soundFx.playBlip(860, 0.015);
+          onHoverTarget?.({ name: 'Earth', subtitle: '1.00 AU · Home Planet', color: '#38bdf8' });
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto';
+          setIsHovered(false);
+          onHoverTarget?.(null);
+        }}
       >
+        {/* Subtle Hover / Focus Ring */}
+        {(isHovered || isSelected) && (
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[EARTH_RADIUS * 1.28, EARTH_RADIUS * 1.36, 64]} />
+            <meshBasicMaterial
+              color="#38bdf8"
+              transparent
+              opacity={isSelected ? 0.65 : 0.45}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
         {/* Core Earth Globe with 23.44° Axial Tilt */}
         <group rotation={[0.409, 0, 0]}>
           {/* Photorealistic NASA Blue Marble Earth Sphere (2048x1024) */}
@@ -172,6 +199,15 @@ export const Earth: React.FC<EarthProps> = ({
                 const moonZ = worldEarth[2] + MOON_ORBIT_RADIUS * Math.sin(moonAngle);
                 onSelectMoon(moonDef, earthData, [moonX, worldEarth[1], moonZ]);
               }
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = 'pointer';
+              onHoverTarget?.({ name: 'Moon (Luna)', subtitle: 'Earth Natural Satellite', color: '#cbd5e1' });
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto';
+              onHoverTarget?.(null);
             }}
           >
             <mesh castShadow receiveShadow>

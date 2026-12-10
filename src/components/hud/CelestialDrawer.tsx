@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   X,
   Globe,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { soundFx } from '../../services/soundEffects';
+import { SpotlightPanel } from '../common/MotionPrimitives';
 
 export const CelestialDrawer: React.FC = () => {
   const {
@@ -56,15 +57,15 @@ export const CelestialDrawer: React.FC = () => {
     : 'text-emerald-300 border-emerald-400/25 bg-emerald-500/10';
 
   return (
-    <AnimatePresence>
-      <motion.aside
-        initial={{ x: 24, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 24, opacity: 0 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-        className="w-full sm:w-[360px] max-h-[54dvh] md:h-full md:max-h-full pointer-events-auto flex flex-col min-h-0"
-      >
-        <div className="h-full flex flex-col rounded-2xl overflow-hidden hud-panel">
+    <motion.aside
+      key={isMoonView ? `moon-${selectedMoon.id}` : `body-${body?.id}`}
+      initial={{ x: 24, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: 24, opacity: 0 }}
+      transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+      className="w-full sm:w-[360px] max-h-[54dvh] md:h-full md:max-h-full pointer-events-auto flex flex-col min-h-0"
+    >
+      <SpotlightPanel className="h-full flex flex-col rounded-2xl overflow-hidden">
           {/* Header with Miniature Planet Orb */}
           <div className="p-4 border-b border-white/10 flex items-start justify-between gap-3 shrink-0">
             <div className="flex items-start gap-3 min-w-0">
@@ -312,8 +313,7 @@ export const CelestialDrawer: React.FC = () => {
               </div>
             )}
           </div>
-        </div>
-      </motion.aside>
-    </AnimatePresence>
+      </SpotlightPanel>
+    </motion.aside>
   );
 };

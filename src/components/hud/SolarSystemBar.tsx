@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { soundFx } from '../../services/soundEffects';
 import { Orbit, Disc, Layers, Tag, Grid, SlidersHorizontal } from 'lucide-react';
+import { SpotlightPanel } from '../common/MotionPrimitives';
 
 interface CelestialNavTarget {
   id: string;
@@ -178,20 +179,23 @@ export const SolarSystemBar: React.FC = () => {
       </AnimatePresence>
 
       {/* Miniature Solar System Orrery Strip */}
-      <div className="hud-panel px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px] max-w-[94vw] overflow-x-auto scrollbar-none">
+      <SpotlightPanel className="px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px] max-w-[94vw] overflow-x-auto scrollbar-none">
         <div className="flex items-center gap-0.5">
           {TARGETS.map((t) => {
             const isSelected = selectedCelestialBody?.id === t.id;
             const isHovered = hoveredId === t.id;
 
             return (
-              <button
+              <motion.button
                 key={t.id}
+                layout
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.92 }}
                 onClick={() => handleSelect(t.id)}
                 onMouseEnter={() => setHoveredId(t.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 title={`Focus on ${t.name}`}
-                className={`relative px-2 py-1 rounded-full flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                className={`relative px-2 py-1 rounded-full flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                   isSelected
                     ? 'bg-white/15 text-white border border-white/20 shadow-sm'
                     : 'text-slate-400 hover:text-white hover:bg-white/[0.07] border border-transparent'
@@ -205,7 +209,7 @@ export const SolarSystemBar: React.FC = () => {
                       height: t.sizePx,
                       background: t.gradient,
                       boxShadow: t.glow,
-                      transform: isHovered || isSelected ? 'scale(1.16)' : 'scale(1)'
+                      transform: isHovered || isSelected ? 'scale(1.18)' : 'scale(1)'
                     }}
                   />
                   {t.hasRing && (
@@ -221,11 +225,17 @@ export const SolarSystemBar: React.FC = () => {
                 </span>
 
                 {(isSelected || isHovered) ? (
-                  <span className="font-medium text-white text-[11px] pr-0.5">{t.name}</span>
+                  <motion.span
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: 'auto' }}
+                    className="font-medium text-white text-[11px] pr-0.5 overflow-hidden"
+                  >
+                    {t.name}
+                  </motion.span>
                 ) : (
                   <span className="hidden xl:inline text-[11px]">{t.name}</span>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -233,7 +243,8 @@ export const SolarSystemBar: React.FC = () => {
         <div className="w-px h-4 bg-white/10 mx-1 shrink-0" />
 
         {/* Layers Popover Trigger */}
-        <button
+        <motion.button
+          whileTap={{ scale: 0.94 }}
           onClick={() => {
             soundFx.playBlip(700, 0.02);
             setLayersOpen((prev) => !prev);
@@ -250,8 +261,8 @@ export const SolarSystemBar: React.FC = () => {
           <span className="text-[10px] font-mono-hud px-1.5 py-0.2 rounded-full bg-white/10 text-slate-300">
             {activeLayersCount}
           </span>
-        </button>
-      </div>
+        </motion.button>
+      </SpotlightPanel>
     </div>
   );
 };

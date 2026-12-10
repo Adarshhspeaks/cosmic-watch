@@ -92,13 +92,15 @@ interface AsteroidBeltsProps {
   showBelt?: boolean;
   showLabels?: boolean;
   onSelectBeltObject?: (data: CelestialBodyData, pos: [number, number, number]) => void;
+  onHoverTarget?: (target: { name: string; subtitle: string; color: string } | null) => void;
 }
 
 export const AsteroidBelts: React.FC<AsteroidBeltsProps> = ({
   simulationDays,
   showBelt = true,
   showLabels = true,
-  onSelectBeltObject
+  onSelectBeltObject,
+  onHoverTarget
 }) => {
   const beltMeshRef = useRef<THREE.InstancedMesh>(null);
   const trojanMeshRef = useRef<THREE.InstancedMesh>(null);
@@ -323,6 +325,19 @@ export const AsteroidBelts: React.FC<AsteroidBeltsProps> = ({
                 };
                 onSelectBeltObject(data, [x, y, z]);
               }
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              document.body.style.cursor = 'pointer';
+              onHoverTarget?.({
+                name: ast.name,
+                subtitle: `${ast.semiMajorAxisAU.toFixed(2)} AU · ${ast.diameterKm} km`,
+                color: '#fbbf24'
+              });
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto';
+              onHoverTarget?.(null);
             }}
           >
             <mesh geometry={geo} castShadow receiveShadow>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Compass,
   Bookmark,
@@ -15,6 +16,7 @@ import { useAsteroid } from '../../context/AsteroidContext';
 import { useAuth } from '../../context/AuthContext';
 import { soundFx } from '../../services/soundEffects';
 import { CosmicWatchLogo } from '../common/CosmicWatchLogo';
+import { SpotlightPanel, AnimatedCounter } from '../common/MotionPrimitives';
 
 interface TopNavProps {
   onOpenSearch?: () => void;
@@ -117,7 +119,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header className="w-full max-w-[1440px] mx-auto pointer-events-auto relative">
-      <div className="flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl hud-panel">
+      <SpotlightPanel className="flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl">
         {/* Left: Brand + Live Telemetry Status */}
         <div className="flex items-center gap-3.5 min-w-0">
           <CosmicWatchLogo size="sm" showText={true} />
@@ -163,22 +165,22 @@ export const TopNav: React.FC<TopNavProps> = ({
 
           <div className="flex items-baseline gap-1.5">
             <span className="text-slate-500 text-[11px]">Tracked</span>
-            <span className="font-mono-hud text-white font-semibold">
-              {telemetryStats.totalCount}
-            </span>
+            <AnimatedCounter
+              value={telemetryStats.totalCount}
+              className="font-mono-hud text-white font-semibold"
+            />
           </div>
 
           <div className="w-px h-4 bg-white/10" />
 
           <div className="flex items-baseline gap-1.5">
             <span className="text-slate-500 text-[11px]">Hazardous</span>
-            <span
+            <AnimatedCounter
+              value={telemetryStats.hazardousCount}
               className={`font-mono-hud font-semibold ${
                 telemetryStats.hazardousCount > 0 ? 'text-rose-400' : 'text-slate-300'
               }`}
-            >
-              {telemetryStats.hazardousCount}
-            </span>
+            />
           </div>
 
           <div className="w-px h-4 bg-white/10" />
@@ -229,41 +231,49 @@ export const TopNav: React.FC<TopNavProps> = ({
               </span>
             </button>
 
-            {isDatePickerOpen && (
-              <div className="absolute right-0 mt-2 w-72 p-3.5 rounded-2xl hud-panel z-50 space-y-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">NASA Feed Window</span>
-                  <span className="text-[10px] font-mono-hud text-slate-400">7-day range</span>
-                </div>
+            <AnimatePresence>
+              {isDatePickerOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 mt-2 w-72 p-3.5 rounded-2xl hud-panel z-50 space-y-3 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-white">NASA Feed Window</span>
+                    <span className="text-[10px] font-mono-hud text-slate-400">7-day range</span>
+                  </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-[11px] text-slate-400">
-                    Start date (auto-fetches +6 days)
-                  </label>
-                  <input
-                    type="date"
-                    value={selectedStartDate}
-                    onChange={(e) => setSelectedStartDate(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-mono-hud text-white focus:outline-none focus:border-sky-400/60"
-                  />
-                </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] text-slate-400">
+                      Start date (auto-fetches +6 days)
+                    </label>
+                    <input
+                      type="date"
+                      value={selectedStartDate}
+                      onChange={(e) => setSelectedStartDate(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/15 text-xs font-mono-hud text-white focus:outline-none focus:border-sky-400/60"
+                    />
+                  </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    onClick={handleResetDateWindow}
-                    className="px-3 py-1.5 rounded-xl hud-btn text-[11px]"
-                  >
-                    This Week
-                  </button>
-                  <button
-                    onClick={() => handleApplyDateWindow(selectedStartDate)}
-                    className="flex-1 px-3 py-1.5 rounded-xl hud-btn hud-btn-primary text-[11px] font-medium"
-                  >
-                    Fetch NASA Feed
-                  </button>
-                </div>
-              </div>
-            )}
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      onClick={handleResetDateWindow}
+                      className="px-3 py-1.5 rounded-xl hud-btn text-[11px]"
+                    >
+                      This Week
+                    </button>
+                    <button
+                      onClick={() => handleApplyDateWindow(selectedStartDate)}
+                      className="flex-1 px-3 py-1.5 rounded-xl hud-btn hud-btn-primary text-[11px] font-medium"
+                    >
+                      Fetch NASA Feed
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {onToggleTour && (
@@ -341,7 +351,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             </button>
           </div>
         </div>
-      </div>
+      </SpotlightPanel>
     </header>
   );
 };

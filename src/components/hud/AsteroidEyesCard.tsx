@@ -19,6 +19,7 @@ import { useAuth } from '../../context/AuthContext';
 import { formatDistance, formatVelocity } from '../../services/orbitMath';
 import { soundFx } from '../../services/soundEffects';
 import { AsteroidPreview3D } from './AsteroidPreview3D';
+import { SpotlightPanel } from '../common/MotionPrimitives';
 
 export const AsteroidEyesCard: React.FC = () => {
   const {
@@ -134,11 +135,18 @@ export const AsteroidEyesCard: React.FC = () => {
   };
 
   return (
-    <div className="pointer-events-auto w-full sm:w-[360px] max-h-[54dvh] md:max-h-full flex flex-col min-h-0">
+    <motion.div
+      key={selectedAsteroid.id}
+      initial={{ opacity: 0, x: -18, scale: 0.98 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: -18, scale: 0.98 }}
+      transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+      className="pointer-events-auto w-full sm:w-[360px] max-h-[54dvh] md:max-h-full flex flex-col min-h-0"
+    >
       {/* Breadcrumb Back Pill */}
       <motion.button
-        initial={{ opacity: 0, x: -8 }}
-        animate={{ opacity: 1, x: 0 }}
+        whileHover={{ x: -2 }}
+        whileTap={{ scale: 0.96 }}
         onClick={resetCamera}
         className="self-start flex items-center gap-1.5 px-3 py-1.5 mb-2 rounded-full hud-panel text-slate-300 hover:text-white text-xs font-medium transition-colors group shrink-0"
       >
@@ -147,13 +155,9 @@ export const AsteroidEyesCard: React.FC = () => {
       </motion.button>
 
       {/* Main Dossier Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 10, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 10, scale: 0.98 }}
-        transition={{ type: 'spring', damping: 26, stiffness: 260 }}
-        className={`rounded-2xl p-4 sm:p-5 text-white relative flex flex-col min-h-0 overflow-hidden ${isHazardous ? 'hud-panel-hazard' : 'hud-panel'
-          }`}
+      <SpotlightPanel
+        hazard={isHazardous}
+        className="rounded-2xl p-4 sm:p-5 text-white relative flex flex-col min-h-0 overflow-hidden"
       >
         {/* Top Accent Hairline */}
         <div
@@ -472,7 +476,7 @@ export const AsteroidEyesCard: React.FC = () => {
             </a>
           )}
         </div>
-      </motion.div>
-    </div>
+      </SpotlightPanel>
+    </motion.div>
   );
 };

@@ -174,10 +174,12 @@ export const AsteroidMesh: React.FC<AsteroidMeshProps> = ({
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
+        document.body.style.cursor = 'pointer';
         onHover(asteroid);
         soundFx.playBlip(920, 0.02);
       }}
       onPointerOut={() => {
+        document.body.style.cursor = 'auto';
         onHover(null);
       }}
     >

@@ -30,6 +30,7 @@ export const SpaceScene: React.FC = () => {
     showGrid,
     selectAsteroid,
     setHoveredAsteroid,
+    setHoveredTarget,
     selectCelestialBody,
     selectMoon,
     focusOnSun
@@ -48,6 +49,8 @@ export const SpaceScene: React.FC = () => {
           toneMappingExposure: 1.08
         }}
         onPointerMissed={() => {
+          document.body.style.cursor = 'auto';
+          setHoveredTarget(null);
           selectAsteroid(null);
           selectCelestialBody(null);
           selectMoon(null);
@@ -109,6 +112,11 @@ export const SpaceScene: React.FC = () => {
         <Sun
           showLabels={showLabels}
           onClick={focusOnSun}
+          onHover={(hovered) =>
+            setHoveredTarget(
+              hovered ? { name: 'Sun (Sol)', subtitle: 'G-Type Main-Sequence Star', color: '#fbbf24' } : null
+            )
+          }
         />
 
         {/* Photorealistic Earth & Moon at 1.0 AU */}
@@ -120,6 +128,7 @@ export const SpaceScene: React.FC = () => {
           isSelected={selectedCelestialBody?.id === 'earth'}
           onSelectEarth={(data, pos) => selectCelestialBody(data, pos)}
           onSelectMoon={(moon, planet, pos) => selectMoon(moon, planet, pos)}
+          onHoverTarget={setHoveredTarget}
         />
 
         {/* Solar System Planets (Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto) */}
@@ -131,6 +140,7 @@ export const SpaceScene: React.FC = () => {
           selectedBodyId={selectedCelestialBody?.id}
           onSelectPlanet={(data, pos) => selectCelestialBody(data, pos)}
           onSelectMoon={(moon, planet, pos) => selectMoon(moon, planet, pos)}
+          onHoverTarget={setHoveredTarget}
         />
 
         {/* Main Asteroid Belt (1400+ asteroids), Trojans, & Major Belt Bodies (Ceres, Vesta, Pallas, etc.) */}
@@ -139,6 +149,7 @@ export const SpaceScene: React.FC = () => {
           showBelt={showAsteroidBelt}
           showLabels={showLabels}
           onSelectBeltObject={(data, pos) => selectCelestialBody(data, pos)}
+          onHoverTarget={setHoveredTarget}
         />
 
         {/* Tracked NASA NEOs & Keplerian Orbits */}

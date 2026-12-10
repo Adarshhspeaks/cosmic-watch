@@ -7,7 +7,8 @@ import { soundFx } from '../../services/soundEffects';
 export const Sun: React.FC<{
   showLabels?: boolean;
   onClick?: () => void;
-}> = ({ showLabels = true, onClick }) => {
+  onHover?: (hovered: boolean) => void;
+}> = ({ showLabels = true, onClick, onHover }) => {
   const sunCoreRef = useRef<THREE.Mesh>(null);
   const coronaRef = useRef<THREE.Mesh>(null);
   const outerGlowRef = useRef<THREE.Mesh>(null);
@@ -73,6 +74,15 @@ export const Sun: React.FC<{
           e.stopPropagation();
           soundFx.playLockOn();
           onClick?.();
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = 'pointer';
+          onHover?.(true);
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto';
+          onHover?.(false);
         }}
       >
         {/* Core Radiant Photosphere */}

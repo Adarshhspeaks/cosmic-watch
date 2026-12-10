@@ -120,6 +120,36 @@ html, body, #root {
   border-color: rgba(255, 255, 255, 0.14);
 }
 
+/* JS Pointer-Tracked Optical Spotlight Sheen */
+.spotlight-surface {
+  position: relative;
+}
+
+.spotlight-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(56, 189, 248, 0.09),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-surface:hover::before {
+  opacity: 1;
+}
+
+.spotlight-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Subtle Atmospheric Edge Vignette */
 .space-vignette {
   background: radial-gradient(

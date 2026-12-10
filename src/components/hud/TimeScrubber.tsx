@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import {
   Pause,
   Play,
@@ -8,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
 import { soundFx } from '../../services/soundEffects';
+import { SpotlightPanel } from '../common/MotionPrimitives';
 
 export const TimeScrubber: React.FC = () => {
   const {
@@ -40,9 +42,36 @@ export const TimeScrubber: React.FC = () => {
   const timeFormatted = currentSimulatedDate.toTimeString().split(' ')[0];
   const isLiveNow = Math.abs(simulationDays) < 0.1 && timeSpeed === 1;
 
+  const speedButton = (
+    speed: number,
+    content: React.ReactNode,
+    title: string,
+    extraClass = ''
+  ) => {
+    const active = timeSpeed === speed;
+    return (
+      <button
+        onClick={() => handleSpeedChange(speed)}
+        title={title}
+        className={`relative px-1.5 sm:px-2 py-0.5 rounded-full transition-colors items-center gap-0.5 ${extraClass} ${
+          active ? 'text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
+        }`}
+      >
+        {active && (
+          <motion.span
+            layoutId="speedPillHighlight"
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            className="absolute inset-0 rounded-full bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.45)]"
+          />
+        )}
+        <span className="relative z-10 flex items-center gap-0.5">{content}</span>
+      </button>
+    );
+  };
+
   return (
     <div className="pointer-events-auto w-full max-w-xl">
-      <div className="hud-panel px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl flex flex-col gap-1.5">
+      <SpotlightPanel className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl flex flex-col gap-1.5">
         {/* Top Row: Timestamp + Compact Playback Controls */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs min-w-0">
@@ -55,28 +84,20 @@ export const TimeScrubber: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-0.5 bg-white/[0.04] rounded-full border border-white/[0.08] p-0.5 text-[10px] sm:text-[11px] font-mono-hud shrink-0">
-            <button
-              onClick={() => handleSpeedChange(-10)}
-              title="Reverse 10x"
-              className={`hidden sm:flex px-2 py-0.5 rounded-full transition-colors items-center gap-0.5 ${
-                timeSpeed === -10 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Rewind className="w-2.5 h-2.5" />
-              <span>10x</span>
-            </button>
+            {speedButton(
+              -10,
+              <>
+                <Rewind className="w-2.5 h-2.5" />
+                <span>10x</span>
+              </>,
+              'Reverse 10x',
+              'hidden sm:flex'
+            )}
 
-            <button
-              onClick={() => handleSpeedChange(-1)}
-              title="Reverse 1x"
-              className={`px-1.5 sm:px-2 py-0.5 rounded-full transition-colors ${
-                timeSpeed === -1 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              -1x
-            </button>
+            {speedButton(-1, '-1x', 'Reverse 1x', 'flex')}
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.9 }}
               onClick={() => handleSpeedChange(timeSpeed === 0 ? 1 : 0)}
               title={timeSpeed === 0 ? 'Resume (Space)' : 'Pause (Space)'}
               className={`p-1 rounded-full transition-colors mx-0.5 ${
@@ -84,9 +105,10 @@ export const TimeScrubber: React.FC = () => {
               }`}
             >
               {timeSpeed === 0 ? <Play className="w-3 h-3 fill-current" /> : <Pause className="w-3 h-3" />}
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.94 }}
               onClick={handleResetToNow}
               title="Snap to Live Real-Time"
               className={`px-2 py-0.5 rounded-full transition-colors font-sans-hud font-medium ${
@@ -96,39 +118,29 @@ export const TimeScrubber: React.FC = () => {
               }`}
             >
               Live
-            </button>
+            </motion.button>
 
-            <button
-              onClick={() => handleSpeedChange(1)}
-              title="Real-Time 1x"
-              className={`px-1.5 sm:px-2 py-0.5 rounded-full transition-colors ${
-                timeSpeed === 1 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              1x
-            </button>
+            {speedButton(1, '1x', 'Real-Time 1x', 'flex')}
 
-            <button
-              onClick={() => handleSpeedChange(10)}
-              title="Forward 10x"
-              className={`px-1.5 sm:px-2 py-0.5 rounded-full transition-colors flex items-center gap-0.5 ${
-                timeSpeed === 10 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <span>10x</span>
-              <FastForward className="w-2.5 h-2.5 hidden sm:inline" />
-            </button>
+            {speedButton(
+              10,
+              <>
+                <span>10x</span>
+                <FastForward className="w-2.5 h-2.5 hidden sm:inline" />
+              </>,
+              'Forward 10x',
+              'flex'
+            )}
 
-            <button
-              onClick={() => handleSpeedChange(50)}
-              title="Warp 50x"
-              className={`hidden sm:flex px-2 py-0.5 rounded-full transition-colors items-center gap-0.5 ${
-                timeSpeed === 50 ? 'bg-sky-400 text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Zap className="w-2.5 h-2.5 text-amber-400" />
-              <span>50x</span>
-            </button>
+            {speedButton(
+              50,
+              <>
+                <Zap className="w-2.5 h-2.5 text-amber-400" />
+                <span>50x</span>
+              </>,
+              'Warp 50x',
+              'hidden sm:flex'
+            )}
           </div>
         </div>
 
@@ -149,7 +161,7 @@ export const TimeScrubber: React.FC = () => {
           </div>
           <span className="text-[10px] font-mono-hud text-slate-500 w-8 text-right shrink-0">+1y</span>
         </div>
-      </div>
+      </SpotlightPanel>
     </div>
   );
 };

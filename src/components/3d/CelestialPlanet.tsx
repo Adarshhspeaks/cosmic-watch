@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -30,6 +30,7 @@ interface CelestialPlanetProps {
   isSelected?: boolean;
   onSelectPlanet: (data: CelestialBodyData, pos: [number, number, number]) => void;
   onSelectMoon?: (moon: MoonDef, planet: CelestialBodyData, pos: [number, number, number]) => void;
+  onHoverTarget?: (target: { name: string; subtitle: string; color: string } | null) => void;
 }
 
 // Official NASA Planetary Texture Maps
@@ -52,8 +53,10 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
   showLabels = true,
   isSelected = false,
   onSelectPlanet,
-  onSelectMoon
+  onSelectMoon,
+  onHoverTarget
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
   const groupRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Mesh>(null);
   const cloudsRef = useRef<THREE.Mesh>(null);
@@ -140,7 +143,35 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
             onSelectPlanet(celestialData, getPlanetPosition(planet, simulationDays));
           }
         }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = 'pointer';
+          setIsHovered(true);
+          soundFx.playBlip(840, 0.015);
+          onHoverTarget?.({
+            name: planet.name,
+            subtitle: `${planet.semiMajorAxis.toFixed(2)} AU · ${moons.length} ${moons.length === 1 ? 'moon' : 'moons'}`,
+            color: planet.color
+          });
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto';
+          setIsHovered(false);
+          onHoverTarget?.(null);
+        }}
       >
+        {/* Subtle Hover / Focus Ring */}
+        {(isHovered || isSelected) && (
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[planet.radius * 1.26, planet.radius * 1.34, 64]} />
+            <meshBasicMaterial
+              color={planet.color}
+              transparent
+              opacity={isSelected ? 0.65 : 0.45}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
         {/* Tilted Axis Sub-Group */}
         <group rotation={[axialTiltRad, 0, 0]}>
           {/* Main Planet Sphere */}
@@ -219,6 +250,19 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
                     ];
                     onSelectMoon(moon, celestialData, worldMoonPos);
                   }
+                }}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  document.body.style.cursor = 'pointer';
+                  onHoverTarget?.({
+                    name: moon.name,
+                    subtitle: `Moon of ${planet.name} · ${moon.diameterKm.toLocaleString()} km`,
+                    color: moon.color
+                  });
+                }}
+                onPointerOut={() => {
+                  document.body.style.cursor = 'auto';
+                  onHoverTarget?.(null);
                 }}
               >
                 <mesh castShadow receiveShadow>
