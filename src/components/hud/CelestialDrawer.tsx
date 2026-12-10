@@ -17,13 +17,27 @@ import {
 import { useAsteroid } from '../../context/AsteroidContext';
 import { soundFx } from '../../services/soundEffects';
 import { SpotlightPanel } from '../common/MotionPrimitives';
+import { ProceduralPlanets3D } from '../3d/ProceduralPlanets3D';
+
+const VIEWER_PLANET_IDS = new Set([
+  'mercury',
+  'venus',
+  'earth',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+  'pluto'
+]);
 
 export const CelestialDrawer: React.FC = () => {
   const {
     selectedCelestialBody,
     selectedMoon,
     selectCelestialBody,
-    selectMoon
+    selectMoon,
+    focusOnCelestialBody
   } = useAsteroid();
 
   if (!selectedCelestialBody && !selectedMoon) return null;
@@ -118,6 +132,14 @@ export const CelestialDrawer: React.FC = () => {
 
           {/* Scrollable Telemetry Body */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs min-h-0">
+            {/* Interactive 3D Planet Viewer */}
+            {!isMoonView && body && VIEWER_PLANET_IDS.has(body.id) && (
+              <ProceduralPlanets3D
+                initialPlanet={body.id}
+                onPlanetSelect={(planetId) => focusOnCelestialBody(planetId)}
+              />
+            )}
+
             {/* Quick Metrics Grid */}
             <div className="grid grid-cols-2 gap-2">
               <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">

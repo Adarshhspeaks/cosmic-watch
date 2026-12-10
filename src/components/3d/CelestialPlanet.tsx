@@ -15,10 +15,8 @@ import {
   type CelestialBodyData,
   type MoonDef
 } from '../../services/celestialData';
-import {
-  getUranusRingTexture,
-  getMoonTexture
-} from '../../services/textureGenerator';
+import { getMoonTexture } from '../../services/textureGenerator';
+import { createPlanet } from '../../services/createPlanet';
 import { soundFx } from '../../services/soundEffects';
 
 interface CelestialPlanetProps {
@@ -33,18 +31,6 @@ interface CelestialPlanetProps {
   onHoverTarget?: (target: { name: string; subtitle: string; color: string } | null) => void;
 }
 
-// Official NASA Planetary Texture Maps
-const PLANET_TEXTURE_MAP: Record<string, string> = {
-  mercury: '/textures/mercury_map.jpg',
-  venus: '/textures/venus_map.jpg',
-  mars: '/textures/mars_map.jpg',
-  jupiter: '/textures/jupiter_map.jpg',
-  saturn: '/textures/saturn_map.jpg',
-  uranus: '/textures/uranus_map.jpg',
-  neptune: '/textures/neptune_map.jpg',
-  pluto: '/textures/pluto_map.jpg'
-};
-
 export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
   planet,
   simulationDays,
@@ -58,35 +44,14 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const groupRef = useRef<THREE.Group>(null);
-  const bodyRef = useRef<THREE.Mesh>(null);
-  const cloudsRef = useRef<THREE.Mesh>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
 
   const celestialData = CELESTIAL_BODIES[planet.id] || null;
+  const rings = celestialData?.rings;
 
-  const textureLoader = useMemo(() => new THREE.TextureLoader(), []);
-
-  const texture = useMemo(() => {
-    const path = PLANET_TEXTURE_MAP[planet.id];
-    if (path) {
-      const tex = textureLoader.load(path);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
-      return tex;
-    }
-    return null;
-  }, [planet.id, textureLoader]);
-
-  // Planet Ring Texture
-  const ringTexture = useMemo(() => {
-    if (planet.id === 'saturn') {
-      const tex = textureLoader.load('/textures/saturn_ring.jpg');
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-    if (planet.id === 'uranus') return getUranusRingTexture();
-    return null;
-  }, [planet.id, textureLoader]);
+  const planetModel = useMemo(
+    () => createPlanet(planet.id, planet.radius),
+    [planet.id, planet.radius]
+  );
 
   // Compute 3D Heliocentric Orbit Line
   const orbitLine = useMemo(() => {
@@ -112,20 +77,21 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
       groupRef.current.position.set(pos[0], pos[1], pos[2]);
     }
 
-    if (bodyRef.current) {
+    const body = planetModel.getObjectByName('planetBody');
+    if (body) {
       // Rotation speed scaled by rotation period hours
       const spinSpeed = (24.0 / (planet.rotationPeriodHours || 24.0)) * 0.15;
-      bodyRef.current.rotation.y += delta * spinSpeed;
+      body.rotation.y += delta * spinSpeed;
     }
 
-    if (cloudsRef.current) {
-      cloudsRef.current.rotation.y += delta * 0.18;
+    const clouds = planetModel.getObjectByName('planetClouds');
+    if (clouds) {
+      clouds.rotation.y += delta * 0.18;
     }
   });
 
   const curPos = getPlanetPosition(planet, simulationDays);
   const moons = celestialData?.moons || [];
-  const rings = celestialData?.rings;
 
   return (
     <group>
@@ -172,48 +138,9 @@ export const CelestialPlanet: React.FC<CelestialPlanetProps> = ({
             />
           </mesh>
         )}
-        {/* Tilted Axis Sub-Group */}
+        {/* Tilted Axis Sub-Group (tilts sphere and Saturn/Uranus rings together) */}
         <group rotation={[axialTiltRad, 0, 0]}>
-          {/* Main Planet Sphere */}
-          <mesh ref={bodyRef} castShadow receiveShadow>
-            <sphereGeometry args={[planet.radius, 48, 48]} />
-            <meshStandardMaterial
-              map={texture || undefined}
-              color={texture ? '#ffffff' : planet.textureColor}
-              roughness={planet.id === 'venus' ? 0.4 : 0.75}
-              metalness={0.05}
-              emissive={new THREE.Color(planet.color)}
-              emissiveIntensity={isSelected ? 0.25 : 0.04}
-            />
-          </mesh>
-
-          {/* Atmospheric Glow Fresnel Halo */}
-          {['venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].includes(planet.id) && (
-            <mesh>
-              <sphereGeometry args={[planet.radius * 1.08, 32, 32]} />
-              <meshBasicMaterial
-                color={planet.color}
-                transparent
-                opacity={planet.id === 'venus' ? 0.25 : 0.14}
-                blending={THREE.AdditiveBlending}
-                side={THREE.BackSide}
-              />
-            </mesh>
-          )}
-
-          {/* Planetary Rings (Saturn, Uranus, Neptune, Jupiter) */}
-          {rings && (
-            <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]}>
-              <ringGeometry args={[rings.innerRadius, rings.outerRadius, 96]} />
-              <meshBasicMaterial
-                map={ringTexture || undefined}
-                color={ringTexture ? '#ffffff' : rings.color}
-                transparent
-                opacity={rings.opacity}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          )}
+          <primitive object={planetModel} />
         </group>
 
         {/* Orbiting Moon System */}

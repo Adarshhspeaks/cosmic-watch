@@ -65,8 +65,8 @@ export const Sun: React.FC<{
   return (
     <group position={[0, 0, 0]}>
       {/* High-intensity Sun Omnidirectional Light */}
-      <pointLight color="#fff7ed" intensity={4.2} distance={380} decay={1.1} />
-      <ambientLight color="#0f172a" intensity={0.5} />
+      <pointLight color="#fff7ed" intensity={2.8} distance={600} decay={0} />
+      <ambientLight color="#0f172a" intensity={0.45} />
 
       {/* Sun Mesh Group */}
       <group

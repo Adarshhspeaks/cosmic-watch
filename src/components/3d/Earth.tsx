@@ -11,6 +11,7 @@ import {
 } from '../../services/orbitMath';
 import { CELESTIAL_BODIES, type CelestialBodyData, type MoonDef } from '../../services/celestialData';
 import { soundFx } from '../../services/soundEffects';
+import { createPlanet } from '../../services/createPlanet';
 
 interface EarthProps {
   simulationDays: number;
@@ -40,31 +41,14 @@ export const Earth: React.FC<EarthProps> = ({
 
   const textureLoader = useMemo(() => new THREE.TextureLoader(), []);
 
-  const earthTexture = useMemo(() => {
-    const tex = textureLoader.load('/textures/earth_daymap.jpg');
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
-  }, [textureLoader]);
-
-  const earthNormalMap = useMemo(() => {
-    const tex = textureLoader.load('/textures/earth_normal.jpg');
-    tex.anisotropy = 8;
-    return tex;
-  }, [textureLoader]);
-
-  const earthSpecularMap = useMemo(() => {
-    const tex = textureLoader.load('/textures/earth_specular.jpg');
-    tex.anisotropy = 8;
-    return tex;
-  }, [textureLoader]);
-
   const moonTexture = useMemo(() => {
     const tex = textureLoader.load('/textures/moon_map.jpg');
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     return tex;
   }, [textureLoader]);
+
+  const earthModel = useMemo(() => createPlanet('earth', EARTH_RADIUS), []);
 
   const earthOrbitLine = useMemo(() => {
     const pts = getPlanetOrbitPoints(earthDef, 140);
@@ -80,8 +64,6 @@ export const Earth: React.FC<EarthProps> = ({
   }, [earthDef, isSelected]);
 
   const earthGroupRef = useRef<THREE.Group>(null);
-  const globeRef = useRef<THREE.Mesh>(null);
-  const atmosphereRef = useRef<THREE.Mesh>(null);
   const moonPivotRef = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
@@ -91,8 +73,13 @@ export const Earth: React.FC<EarthProps> = ({
       earthGroupRef.current.position.set(pos[0], pos[1], pos[2]);
     }
 
-    if (globeRef.current) {
-      globeRef.current.rotation.y += delta * 0.08;
+    const body = earthModel.getObjectByName('planetBody');
+    if (body) {
+      body.rotation.y += delta * 0.08;
+    }
+    const clouds = earthModel.getObjectByName('planetClouds');
+    if (clouds) {
+      clouds.rotation.y += delta * 0.095;
     }
     if (moonPivotRef.current) {
       // Moon orbital period: 27.32 days
@@ -146,30 +133,7 @@ export const Earth: React.FC<EarthProps> = ({
         )}
         {/* Core Earth Globe with 23.44° Axial Tilt */}
         <group rotation={[0.409, 0, 0]}>
-          {/* Photorealistic NASA Blue Marble Earth Sphere (2048x1024) */}
-          <mesh ref={globeRef} castShadow receiveShadow>
-            <sphereGeometry args={[EARTH_RADIUS, 128, 128]} />
-            <meshStandardMaterial
-              map={earthTexture}
-              normalMap={earthNormalMap}
-              normalScale={new THREE.Vector2(0.85, 0.85)}
-              roughnessMap={earthSpecularMap}
-              roughness={0.62}
-              metalness={0.06}
-            />
-          </mesh>
-
-          {/* Atmospheric Rayleigh Blue Limb Halo */}
-          <mesh ref={atmosphereRef}>
-            <sphereGeometry args={[EARTH_RADIUS * 1.032, 64, 64]} />
-            <meshBasicMaterial
-              color="#38bdf8"
-              transparent
-              opacity={0.22}
-              blending={THREE.AdditiveBlending}
-              side={THREE.BackSide}
-            />
-          </mesh>
+          <primitive object={earthModel} />
         </group>
 
         {/* Moon Orbit Ring (1 Lunar Distance ~ 384,400 km) */}
