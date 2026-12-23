@@ -5,7 +5,7 @@ import {
   SlidersHorizontal,
   Search,
   AlertTriangle,
-  Crosshair,
+  ChevronRight,
   X,
   ChevronDown,
   ChevronUp
@@ -48,7 +48,7 @@ export const ExplorerPanel: React.FC = () => {
       <SpotlightPanel className="rounded-2xl overflow-hidden flex flex-col min-h-0">
         {/* Compact Header Bar */}
         <div className="px-3 py-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 bg-white/[0.04] p-0.5 rounded-full border border-white/[0.07]">
+          <div className="flex items-center gap-0.5 bg-white/[0.035] p-0.5 rounded-full border border-white/[0.06]">
             <button
               onClick={() => {
                 soundFx.playBlip(700, 0.02);
@@ -65,7 +65,7 @@ export const ExplorerPanel: React.FC = () => {
                 <motion.span
                   layoutId="explorerTabPill"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-white/12 border border-white/15"
+                  className="absolute inset-0 rounded-full bg-white/[0.11] border border-white/[0.14]"
                 />
               )}
               <Sparkles className="w-3 h-3 text-sky-400 relative z-10" />
@@ -91,7 +91,7 @@ export const ExplorerPanel: React.FC = () => {
                 <motion.span
                   layoutId="explorerTabPill"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-white/12 border border-white/15"
+                  className="absolute inset-0 rounded-full bg-white/[0.11] border border-white/[0.14]"
                 />
               )}
               <SlidersHorizontal className="w-3 h-3 text-sky-400 relative z-10" />
@@ -103,7 +103,7 @@ export const ExplorerPanel: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono-hud text-slate-400">
+            <span className="text-[11px] font-mono-hud text-slate-500">
               <strong className="text-slate-200 font-medium">{filteredAsteroids.length}</strong>/{asteroids.length}
             </span>
             <motion.button
@@ -128,7 +128,7 @@ export const ExplorerPanel: React.FC = () => {
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="border-t border-white/[0.08] overflow-hidden"
+              className="border-t border-white/[0.07] overflow-hidden"
             >
               <AnimatePresence mode="wait">
                 {activeTab === 'flybys' ? (
@@ -138,7 +138,7 @@ export const ExplorerPanel: React.FC = () => {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 6 }}
                     transition={{ duration: 0.14 }}
-                    className="p-2.5 space-y-1.5 max-h-48 sm:max-h-60 overflow-y-auto"
+                    className="divide-y divide-white/[0.05] max-h-52 sm:max-h-64 overflow-y-auto"
                   >
                     {closeApproaches.length === 0 ? (
                       <div className="py-6 text-center text-xs text-slate-400">
@@ -154,71 +154,84 @@ export const ExplorerPanel: React.FC = () => {
                           : null;
                         const missLD = missLdNum !== null ? missLdNum.toFixed(1) : '—';
                         const maxDia = Math.round(neo.estimated_diameter?.meters?.estimated_diameter_max || 0);
-                        const proximityRatio = missLdNum !== null ? Math.max(8, Math.min(100, (1 / Math.max(missLdNum, 0.2)) * 35)) : 15;
+                        const proximityRatio =
+                          missLdNum !== null
+                            ? Math.max(8, Math.min(100, (1 / Math.max(missLdNum, 0.2)) * 35))
+                            : 15;
 
                         return (
                           <motion.button
                             key={neo.id}
-                            initial={{ opacity: 0, y: 6 }}
+                            initial={{ opacity: 0, y: 4 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: idx * 0.035, duration: 0.18 }}
-                            whileHover={{ x: 2 }}
-                            whileTap={{ scale: 0.985 }}
+                            transition={{ delay: idx * 0.03, duration: 0.16 }}
+                            whileTap={{ scale: 0.99 }}
                             onClick={() => {
                               soundFx.playLockOn();
                               focusOnAsteroid(neo.id);
                             }}
-                            className={`w-full px-2.5 py-2 rounded-xl text-left transition-colors group ${
+                            className={`relative w-full px-3.5 py-2.5 text-left transition-colors group flex items-center justify-between gap-2.5 ${
                               isSelected
-                                ? 'bg-sky-500/15 border border-sky-400/40'
-                                : 'hud-subcard'
+                                ? 'bg-sky-500/[0.11]'
+                                : 'hover:bg-white/[0.04]'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                      isHazardous ? 'bg-rose-400' : 'bg-sky-400'
-                                    }`}
-                                  />
-                                  <span className="font-medium text-xs text-white truncate">
-                                    {neo.name.replace(/[()]/g, '')}
+                            {/* Left Active Accent Bar */}
+                            <span
+                              className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-r transition-opacity ${
+                                isSelected
+                                  ? 'opacity-100 bg-sky-400'
+                                  : isHazardous
+                                  ? 'opacity-0 group-hover:opacity-70 bg-rose-400'
+                                  : 'opacity-0 group-hover:opacity-70 bg-sky-400'
+                              }`}
+                            />
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                    isHazardous
+                                      ? 'bg-rose-400 shadow-[0_0_6px_rgba(244,63,94,0.6)]'
+                                      : 'bg-sky-400'
+                                  }`}
+                                />
+                                <span className="font-medium text-xs text-slate-100 group-hover:text-white truncate">
+                                  {neo.name.replace(/[()]/g, '')}
+                                </span>
+                                {isHazardous && (
+                                  <span className="px-1.5 py-px rounded bg-rose-500/15 text-rose-300 border border-rose-500/20 text-[9px] font-mono-hud font-semibold leading-tight">
+                                    PHA
                                   </span>
-                                  {isHazardous && (
-                                    <span className="px-1.5 py-0.2 rounded-full bg-rose-500/15 text-rose-300 text-[9px] font-mono-hud font-semibold leading-tight">
-                                      PHA
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="text-[11px] font-mono-hud text-slate-400 mt-0.5 pl-3">
-                                  {approach?.close_approach_date || 'N/A'} · ~{maxDia}m
-                                </div>
+                                )}
                               </div>
 
-                              <div className="flex items-center gap-2 shrink-0">
-                                <span
-                                  className={`font-mono-hud text-xs font-semibold ${
-                                    missLdNum !== null && missLdNum < 1
-                                      ? 'text-amber-300'
-                                      : 'text-sky-300'
-                                  }`}
-                                >
-                                  {missLD} LD
+                              <div className="flex items-center gap-2 mt-1 pl-3">
+                                <span className="text-[11px] font-mono-hud text-slate-400">
+                                  {approach?.close_approach_date || 'N/A'} · ~{maxDia}m
                                 </span>
-                                <Crosshair className="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-400 transition-colors" />
+                                <div className="flex-1 max-w-[64px] h-[2px] rounded-full bg-white/[0.06] overflow-hidden">
+                                  <div
+                                    style={{ width: `${proximityRatio}%` }}
+                                    className={`h-full rounded-full ${
+                                      isHazardous ? 'bg-rose-400/75' : 'bg-sky-400/65'
+                                    }`}
+                                  />
+                                </div>
                               </div>
                             </div>
 
-                            <div className="mt-1.5 h-0.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${proximityRatio}%` }}
-                                transition={{ duration: 0.45, delay: idx * 0.04 }}
-                                className={`h-full rounded-full ${
-                                  isHazardous ? 'bg-rose-400/70' : 'bg-sky-400/60'
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span
+                                className={`font-mono-hud text-xs font-semibold px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.06] ${
+                                  missLdNum !== null && missLdNum < 1
+                                    ? 'text-amber-300 border-amber-400/25 bg-amber-500/10'
+                                    : 'text-sky-300'
                                 }`}
-                              />
+                              >
+                                {missLD} LD
+                              </span>
+                              <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all" />
                             </div>
                           </motion.button>
                         );
@@ -232,7 +245,7 @@ export const ExplorerPanel: React.FC = () => {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -6 }}
                     transition={{ duration: 0.14 }}
-                    className="p-3 space-y-3"
+                    className="p-3.5 space-y-3"
                   >
                     <div className="relative">
                       <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
@@ -241,7 +254,7 @@ export const ExplorerPanel: React.FC = () => {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Filter name or SPK-ID…"
-                        className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60 focus:bg-white/[0.08] transition-colors"
+                        className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.09] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60 focus:bg-white/[0.07] transition-colors"
                       />
                       {searchQuery && (
                         <button
@@ -263,19 +276,28 @@ export const ExplorerPanel: React.FC = () => {
                         if (next) soundFx.playHazardAlert();
                         else soundFx.playBlip(600);
                       }}
-                      className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-2 transition-all border ${
+                      className={`w-full px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between transition-all border ${
                         hazardousOnly
-                          ? 'bg-rose-500/15 text-rose-200 border-rose-500/40'
-                          : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08] hover:text-white'
+                          ? 'bg-rose-500/15 text-rose-200 border-rose-500/35'
+                          : 'bg-white/[0.03] text-slate-300 border-white/[0.08] hover:bg-white/[0.07] hover:text-white'
                       }`}
                     >
-                      <AlertTriangle className={`w-3.5 h-3.5 ${hazardousOnly ? 'text-rose-400' : 'text-slate-400'}`} />
-                      <span>Potentially hazardous only</span>
+                      <span className="flex items-center gap-2">
+                        <AlertTriangle className={`w-3.5 h-3.5 ${hazardousOnly ? 'text-rose-400' : 'text-slate-400'}`} />
+                        <span>Potentially hazardous only</span>
+                      </span>
+                      <span
+                        className={`w-6 h-3.5 rounded-full p-0.5 transition-colors flex items-center ${
+                          hazardousOnly ? 'bg-rose-500/40 justify-end' : 'bg-white/10 justify-start'
+                        }`}
+                      >
+                        <span className={`w-2.5 h-2.5 rounded-full ${hazardousOnly ? 'bg-rose-300' : 'bg-slate-400'}`} />
+                      </span>
                     </button>
 
                     <div>
-                      <div className="flex justify-between text-[11px] text-slate-400 mb-1.5">
-                        <span>Minimum diameter</span>
+                      <div className="flex justify-between text-[11px] mb-1.5">
+                        <span className="hud-label text-[10px]">Min Diameter</span>
                         <span className="font-mono-hud text-sky-300 font-medium">
                           {diameterMinMeters === 0 ? 'Any size' : `≥ ${diameterMinMeters} m`}
                         </span>
@@ -301,7 +323,7 @@ export const ExplorerPanel: React.FC = () => {
                         }}
                         className="w-full py-1.5 rounded-xl hud-btn text-[11px] text-slate-300"
                       >
-                        Clear all filters
+                        Reset filters
                       </button>
                     )}
                   </motion.div>

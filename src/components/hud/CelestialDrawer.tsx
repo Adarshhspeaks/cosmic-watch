@@ -140,10 +140,10 @@ export const CelestialDrawer: React.FC = () => {
               />
             )}
 
-            {/* Quick Metrics Grid */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+            {/* Quick Metrics Bento Grid */}
+            <div className="hud-bento-grid grid-cols-2">
+              <div className="hud-bento-cell">
+                <div className="flex items-center gap-1.5 hud-label mb-1">
                   <Compass className="w-3 h-3 text-sky-400" />
                   <span>Diameter</span>
                 </div>
@@ -153,8 +153,8 @@ export const CelestialDrawer: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+              <div className="hud-bento-cell">
+                <div className="flex items-center gap-1.5 hud-label mb-1">
                   <Gauge className="w-3 h-3 text-sky-400" />
                   <span>Gravity</span>
                 </div>
@@ -163,8 +163,8 @@ export const CelestialDrawer: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+              <div className="hud-bento-cell">
+                <div className="flex items-center gap-1.5 hud-label mb-1">
                   <Thermometer className="w-3 h-3 text-sky-400" />
                   <span>Mean Temp</span>
                 </div>
@@ -173,8 +173,8 @@ export const CelestialDrawer: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-0.5">
+              <div className="hud-bento-cell">
+                <div className="flex items-center gap-1.5 hud-label mb-1">
                   <RotateCw className="w-3 h-3 text-sky-400" />
                   <span>Day Length</span>
                 </div>
@@ -187,9 +187,9 @@ export const CelestialDrawer: React.FC = () => {
 
             {/* Summary */}
             {body?.detailedOverview && !isMoonView && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5">
-                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                  <Info className="w-3.5 h-3.5 text-sky-400" />
+              <div className="pt-2 border-t border-white/[0.06] space-y-1.5">
+                <div className="flex items-center gap-1.5 hud-label">
+                  <Info className="w-3 h-3 text-sky-400" />
                   <span>Planetary Overview</span>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -200,9 +200,9 @@ export const CelestialDrawer: React.FC = () => {
 
             {/* Atmosphere */}
             {body?.atmosphere && body.atmosphere.length > 0 && !isMoonView && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
-                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                  <Layers className="w-3.5 h-3.5 text-sky-400" />
+              <div className="pt-2.5 border-t border-white/[0.06] space-y-2">
+                <div className="flex items-center gap-1.5 hud-label">
+                  <Layers className="w-3 h-3 text-sky-400" />
                   <span>Atmosphere</span>
                 </div>
                 <div className="space-y-1.5">
@@ -212,9 +212,9 @@ export const CelestialDrawer: React.FC = () => {
                         <span className="text-slate-300">{gas.name}</span>
                         <span className="text-sky-300 font-mono-hud font-medium">{gas.percentage}%</span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="w-full h-1 rounded-full bg-white/[0.08] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-sky-400"
+                          className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300"
                           style={{ width: `${Math.min(100, gas.percentage)}%` }}
                         />
                       </div>
@@ -226,10 +226,10 @@ export const CelestialDrawer: React.FC = () => {
 
             {/* Moons */}
             {body?.moons && body.moons.length > 0 && !isMoonView && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+              <div className="pt-2.5 border-t border-white/[0.06] space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                    <Orbit className="w-3.5 h-3.5 text-sky-400" />
+                  <div className="flex items-center gap-1.5 hud-label">
+                    <Orbit className="w-3 h-3 text-sky-400" />
                     <span>Major Moons ({body.moons.length})</span>
                   </div>
                 </div>
@@ -279,20 +279,20 @@ export const CelestialDrawer: React.FC = () => {
 
             {/* Spacecraft Missions */}
             {body?.missions && body.missions.length > 0 && !isMoonView && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
-                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                  <Rocket className="w-3.5 h-3.5 text-sky-400" />
+              <div className="pt-2.5 border-t border-white/[0.06] space-y-2">
+                <div className="flex items-center gap-1.5 hud-label">
+                  <Rocket className="w-3 h-3 text-sky-400" />
                   <span>Exploration Missions</span>
                 </div>
-                <div className="space-y-1.5">
+                <div className="divide-y divide-white/[0.05] rounded-xl bg-white/[0.02] border border-white/[0.06] overflow-hidden">
                   {body.missions.map((m) => (
                     <div
                       key={m.name}
-                      className="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] space-y-1"
+                      className="p-2.5 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-white text-xs">{m.name}</span>
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-hud bg-violet-500/15 text-violet-300 border border-violet-400/25">
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-hud bg-violet-500/15 text-violet-300 border border-violet-400/20">
                           {m.agency} · {m.year}
                         </span>
                       </div>
@@ -307,9 +307,9 @@ export const CelestialDrawer: React.FC = () => {
 
             {/* Facts */}
             {body?.interestingFacts && body.interestingFacts.length > 0 && !isMoonView && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5">
-                <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <div className="pt-2.5 border-t border-white/[0.06] space-y-1.5">
+                <div className="flex items-center gap-1.5 hud-label">
+                  <Sparkles className="w-3 h-3 text-amber-400" />
                   <span>Highlights</span>
                 </div>
                 <ul className="space-y-1.5 text-[11px] text-slate-300 leading-relaxed">

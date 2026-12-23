@@ -119,21 +119,21 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <header className="w-full max-w-[1440px] mx-auto pointer-events-auto relative">
-      <SpotlightPanel className="flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl">
+      <SpotlightPanel className="flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 rounded-2xl">
         {/* Left: Brand + Live Telemetry Status */}
-        <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <CosmicWatchLogo size="sm" showText={true} />
 
-          <div className="hidden md:flex items-center gap-2 pl-3.5 border-l border-white/10 min-w-0">
+          <div className="hidden md:flex items-center gap-2 pl-3 border-l border-white/[0.08] min-w-0">
             {isFallback ? (
-              <span className="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-300 border border-sky-400/20 font-medium flex items-center gap-1.5 whitespace-nowrap">
+              <span className="text-[10px] font-mono-hud uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-400/20 font-medium flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                NASA Ephemeris
+                Ephemeris
               </span>
             ) : (
               <span
                 title={`Last synced with NASA NeoWs: ${lastSyncTime.toLocaleTimeString()}`}
-                className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-400/20 font-medium flex items-center gap-1.5 whitespace-nowrap"
+                className="text-[10px] font-mono-hud uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-400/20 font-medium flex items-center gap-1.5 whitespace-nowrap"
               >
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -143,8 +143,8 @@ export const TopNav: React.FC<TopNavProps> = ({
               </span>
             )}
 
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-400 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] truncate max-w-[180px]">
-              <span className="text-slate-500">Focus</span>
+            <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-slate-400 px-2.5 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.06] truncate max-w-[175px]">
+              <span className="hud-label text-[9px]">Target</span>
               <span className="text-slate-100 font-medium truncate">
                 {targetFocusName || 'Solar System'}
               </span>
@@ -152,29 +152,29 @@ export const TopNav: React.FC<TopNavProps> = ({
           </div>
         </div>
 
-        {/* Center: Clean Inline Telemetry Readout */}
+        {/* Center: Precision Telemetry Readout */}
         <div className="hidden xl:flex items-center gap-4 text-xs">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-slate-500 text-[11px]">UTC</span>
+            <span className="hud-label text-[9px]">UTC</span>
             <span className="font-mono-hud text-slate-200 font-medium">
               {timeUtc || '00:00:00 UTC'}
             </span>
           </div>
 
-          <div className="w-px h-4 bg-white/10" />
+          <div className="w-px h-3.5 bg-white/[0.08]" />
 
           <div className="flex items-baseline gap-1.5">
-            <span className="text-slate-500 text-[11px]">Tracked</span>
+            <span className="hud-label text-[9px]">Tracked</span>
             <AnimatedCounter
               value={telemetryStats.totalCount}
               className="font-mono-hud text-white font-semibold"
             />
           </div>
 
-          <div className="w-px h-4 bg-white/10" />
+          <div className="w-px h-3.5 bg-white/[0.08]" />
 
           <div className="flex items-baseline gap-1.5">
-            <span className="text-slate-500 text-[11px]">Hazardous</span>
+            <span className="hud-label text-[9px]">PHA</span>
             <AnimatedCounter
               value={telemetryStats.hazardousCount}
               className={`font-mono-hud font-semibold ${
@@ -183,10 +183,10 @@ export const TopNav: React.FC<TopNavProps> = ({
             />
           </div>
 
-          <div className="w-px h-4 bg-white/10" />
+          <div className="w-px h-3.5 bg-white/[0.08]" />
 
           <div className="flex items-baseline gap-1.5" title={telemetryStats.closestAsteroidName}>
-            <span className="text-slate-500 text-[11px]">Closest</span>
+            <span className="hud-label text-[9px]">Closest</span>
             <span className="font-mono-hud text-amber-300 font-semibold">
               {telemetryStats.closestDistanceLD ? `${telemetryStats.closestDistanceLD.toFixed(1)} LD` : '—'}
             </span>

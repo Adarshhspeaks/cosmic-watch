@@ -189,13 +189,13 @@ const MainDashboard: React.FC = () => {
       </AnimatePresence>
 
       {/* Zero-Overlap Responsive HUD Shell */}
-      <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] gap-2 sm:gap-2.5">
+      <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-3.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] gap-2">
         {/* TOP AREA: Command Bar + Category Filter + Guided Tour Pill + Alerts */}
         <motion.div
-          initial={{ opacity: 0, y: -14 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-          className="flex-none flex flex-col items-center gap-2"
+          className="flex-none flex flex-col items-center gap-1.5"
         >
           <TopNav
             onOpenSearch={() => setIsSearchOpen(true)}
@@ -250,7 +250,7 @@ const MainDashboard: React.FC = () => {
           <div
             className={`${
               hasRightDrawer ? 'hidden md:flex' : 'flex'
-            } flex-col justify-end md:justify-start gap-2.5 min-h-0 w-full md:max-w-[360px] pointer-events-none`}
+            } flex-col justify-end md:justify-start gap-2 min-h-0 w-full md:max-w-[352px] pointer-events-none`}
           >
             <AnimatePresence mode="wait">
               {selectedAsteroid ? <AsteroidEyesCard key="asteroid-card" /> : <ExplorerPanel key="explorer-panel" />}

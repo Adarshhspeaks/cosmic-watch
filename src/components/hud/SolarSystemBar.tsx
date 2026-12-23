@@ -179,7 +179,7 @@ export const SolarSystemBar: React.FC = () => {
       </AnimatePresence>
 
       {/* Miniature Solar System Orrery Strip */}
-      <SpotlightPanel className="px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px] max-w-[94vw] overflow-x-auto scrollbar-none">
+      <SpotlightPanel className="px-2 py-0.5 rounded-full flex items-center gap-0.5 text-[11px] max-w-[94vw] overflow-x-auto scrollbar-none">
         <div className="flex items-center gap-0.5">
           {TARGETS.map((t) => {
             const isSelected = selectedCelestialBody?.id === t.id;

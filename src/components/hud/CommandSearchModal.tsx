@@ -17,8 +17,11 @@ interface CommandSearchModalProps {
 }
 
 export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-  return <CommandSearchContent onClose={onClose} />;
+  return (
+    <AnimatePresence>
+      {isOpen && <CommandSearchContent key="cmd-search-content" onClose={onClose} />}
+    </AnimatePresence>
+  );
 };
 
 const CommandSearchContent: React.FC<{ onClose: () => void }> = ({ onClose }) => {
@@ -121,19 +124,22 @@ const CommandSearchContent: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   });
 
   return (
-    <AnimatePresence>
-      <div
-        className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/70 backdrop-blur-md"
-        onClick={onClose}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/70 backdrop-blur-md"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: -12, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -10, scale: 0.97 }}
+        transition={{ type: 'spring', damping: 28, stiffness: 340 }}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl rounded-2xl hud-panel overflow-hidden"
       >
-        <motion.div
-          initial={{ opacity: 0, y: -12, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -10, scale: 0.97 }}
-          transition={{ duration: 0.15 }}
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-xl rounded-2xl hud-panel overflow-hidden"
-        >
           {/* Search Input Bar */}
           <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/10">
             <Search className="w-4 h-4 text-sky-400 shrink-0" />
@@ -240,8 +246,7 @@ const CommandSearchContent: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             </div>
             <span><kbd className="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono-hud">Esc</kbd> Close</span>
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+      </motion.div>
+    </motion.div>
   );
 };

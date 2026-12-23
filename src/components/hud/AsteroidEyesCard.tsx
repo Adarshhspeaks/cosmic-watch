@@ -198,7 +198,7 @@ export const AsteroidEyesCard: React.FC = () => {
         />
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 mb-3.5 shrink-0">
+        <div className="flex items-start justify-between gap-3 mb-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${isHazardous
@@ -215,7 +215,7 @@ export const AsteroidEyesCard: React.FC = () => {
               </h2>
               <div className="flex items-center gap-2 mt-0.5 text-[11px] font-mono-hud text-slate-400">
                 <span>ID {selectedAsteroid.id}</span>
-                <span>·</span>
+                <span className="text-slate-600">·</span>
                 {isHazardous ? (
                   <span className="text-rose-400 flex items-center gap-1 font-medium font-sans-hud">
                     <ShieldAlert className="w-3 h-3" />
@@ -240,34 +240,61 @@ export const AsteroidEyesCard: React.FC = () => {
           </button>
         </div>
 
-        {/* Sub-Navigation Tabs */}
-        <div className="flex items-center gap-4 border-b border-white/10 text-xs pb-2.5 mb-3.5 shrink-0 overflow-x-auto scrollbar-none">
+        {/* Vital Telemetry Strip */}
+        <div className="hud-bento-grid grid-cols-3 mb-3 shrink-0">
+          <div className="hud-bento-cell !py-2 !px-2.5">
+            <span className="hud-label block">Diameter</span>
+            <span className="text-xs font-semibold text-white font-mono-hud mt-0.5 block">
+              ~{avgDiaMeters > 0 ? `${avgDiaMeters} m` : '—'}
+            </span>
+          </div>
+          <div className="hud-bento-cell !py-2 !px-2.5">
+            <span className="hud-label block">Miss Dist</span>
+            <span className="text-xs font-semibold text-amber-300 font-mono-hud mt-0.5 block">
+              {missDistances.ldStr}
+            </span>
+          </div>
+          <div className="hud-bento-cell !py-2 !px-2.5">
+            <span className="hud-label block">Velocity</span>
+            <span className="text-xs font-semibold text-sky-300 font-mono-hud mt-0.5 block">
+              {velocities.kmS}
+            </span>
+          </div>
+        </div>
+
+        {/* Segmented Tab Bar */}
+        <div className="grid grid-cols-4 gap-0.5 p-0.5 rounded-xl bg-white/[0.035] border border-white/[0.06] text-[11px] mb-3 shrink-0">
           {(
             [
               { id: 'stats', label: 'Overview' },
-              { id: 'orbit', label: 'Orbital Path' },
+              { id: 'orbit', label: 'Orbit' },
               { id: 'approach', label: 'Approach' },
               { id: 'model', label: '3D Model' }
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => {
-                soundFx.playBlip(700);
-                setActiveTab(tab.id);
-              }}
-              className={`relative font-medium transition-colors ${activeTab === tab.id ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+          ).map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  soundFx.playBlip(700);
+                  setActiveTab(tab.id);
+                }}
+                className={`relative py-1.5 rounded-lg font-medium transition-colors text-center ${
+                  isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                 }`}
-            >
-              <span>{tab.label}</span>
-              {activeTab === tab.id && (
-                <motion.div
-                  layoutId="activeTabUnderline"
-                  className="absolute -bottom-[11px] left-0 right-0 h-0.5 bg-sky-400 rounded-full"
-                />
-              )}
-            </button>
-          ))}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeAsteroidTabPill"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-white/[0.11] border border-white/[0.14]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Scrollable Tab Body */}
@@ -333,38 +360,38 @@ export const AsteroidEyesCard: React.FC = () => {
 
           {activeTab === 'orbit' && (
             <div className="space-y-2.5">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2.5 rounded-xl hud-subcard">
-                  <span className="block text-[11px] text-slate-400">Semi-Major Axis</span>
+              <div className="hud-bento-grid grid-cols-2">
+                <div className="hud-bento-cell">
+                  <span className="hud-label block">Semi-Major Axis</span>
                   <span className="text-sm font-semibold text-sky-300 font-mono-hud mt-0.5 block">
                     {orbitalData?.semi_major_axis ? `${parseFloat(orbitalData.semi_major_axis).toFixed(3)} AU` : '1.150 AU'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl hud-subcard">
-                  <span className="block text-[11px] text-slate-400">Eccentricity</span>
+                <div className="hud-bento-cell">
+                  <span className="hud-label block">Eccentricity</span>
                   <span className="text-sm font-semibold text-amber-300 font-mono-hud mt-0.5 block">
                     {orbitalData?.eccentricity ? parseFloat(orbitalData.eccentricity).toFixed(3) : '0.191'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl hud-subcard">
-                  <span className="block text-[11px] text-slate-400">Inclination</span>
+                <div className="hud-bento-cell">
+                  <span className="hud-label block">Inclination</span>
                   <span className="text-sm font-semibold text-white font-mono-hud mt-0.5 block">
                     {orbitalData?.inclination ? `${parseFloat(orbitalData.inclination).toFixed(2)}°` : '3.33°'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl hud-subcard">
-                  <span className="block text-[11px] text-slate-400">Orbital Period</span>
+                <div className="hud-bento-cell">
+                  <span className="hud-label block">Orbital Period</span>
                   <span className="text-sm font-semibold text-white font-mono-hud mt-0.5 block">
                     {orbitalData?.orbital_period ? `${Math.round(parseFloat(orbitalData.orbital_period))} d` : '323 d'}
                   </span>
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl hud-subcard flex items-center justify-between text-xs">
-                <span className="text-slate-400">Perihelion / Aphelion</span>
+              <div className="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-between text-xs">
+                <span className="hud-label">Perihelion / Aphelion</span>
                 <span className="font-semibold text-white font-mono-hud">
                   {orbitalData?.perihelion_distance ? parseFloat(orbitalData.perihelion_distance).toFixed(2) : '0.75'} /{' '}
                   {orbitalData?.aphelion_distance ? parseFloat(orbitalData.aphelion_distance).toFixed(2) : '1.10'} AU

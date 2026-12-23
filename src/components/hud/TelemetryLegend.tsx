@@ -90,8 +90,8 @@ export const TelemetryLegend: React.FC = () => {
           setIsOpen(!isOpen);
         }}
         title="Legend & Shortcuts"
-        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full hud-panel flex items-center justify-center transition-all ${
-          isOpen ? 'border-sky-400/50 text-sky-300' : 'text-slate-300 hover:text-white'
+        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full hud-panel flex items-center justify-center transition-all ${
+          isOpen ? 'border-sky-400/50 text-sky-300' : 'text-slate-400 hover:text-white'
         }`}
       >
         <HelpCircle className="w-4 h-4" />

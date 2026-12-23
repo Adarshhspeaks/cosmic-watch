@@ -41,18 +41,16 @@ export const SizeComparisonModal: React.FC<{
 }> = ({ isOpen, onClose }) => {
   const { selectedAsteroid } = useAsteroid();
 
-  if (!isOpen || !selectedAsteroid) return null;
-
-  const minDiaMeters = selectedAsteroid.estimated_diameter?.meters?.estimated_diameter_min || 0;
-  const maxDiaMeters = selectedAsteroid.estimated_diameter?.meters?.estimated_diameter_max || 0;
+  const minDiaMeters = selectedAsteroid?.estimated_diameter?.meters?.estimated_diameter_min || 0;
+  const maxDiaMeters = selectedAsteroid?.estimated_diameter?.meters?.estimated_diameter_max || 0;
   const avgDiaMeters = Math.round((minDiaMeters + maxDiaMeters) / 2);
-  const isHazardous = selectedAsteroid.is_potentially_hazardous_asteroid;
+  const isHazardous = selectedAsteroid?.is_potentially_hazardous_asteroid || false;
 
   // Kinetic impact energy estimate (spherical S-type chondrite density 2,600 kg/m³)
   const radiusM = Math.max(avgDiaMeters / 2, 0.5);
   const volumeM3 = (4 / 3) * Math.PI * Math.pow(radiusM, 3);
   const estMassKg = volumeM3 * 2600;
-  const velKms = parseFloat(selectedAsteroid.close_approach_data?.[0]?.relative_velocity?.kilometers_per_second || '18');
+  const velKms = parseFloat(selectedAsteroid?.close_approach_data?.[0]?.relative_velocity?.kilometers_per_second || '18');
   const velMs = velKms * 1000;
   const kineticJoules = 0.5 * estMassKg * velMs * velMs;
   const megatonsTnt = kineticJoules / 4.184e15;
@@ -82,80 +80,90 @@ export const SizeComparisonModal: React.FC<{
 
   return (
     <AnimatePresence>
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md text-xs"
-        onClick={onClose}
-      >
+      {isOpen && selectedAsteroid && (
         <motion.div
-          initial={{ scale: 0.95, opacity: 0, y: 12 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.95, opacity: 0, y: 12 }}
-          onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl hud-panel overflow-hidden"
+          key="size-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md text-xs"
+          onClick={onClose}
         >
-          {/* Modal Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/25">
-                <Ruler className="w-4 h-4 text-sky-400" />
+          <motion.div
+            key="size-modal-panel"
+            initial={{ scale: 0.95, opacity: 0, y: 12 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.95, opacity: 0, y: 10 }}
+            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl hud-panel overflow-hidden"
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08]">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/25">
+                  <Ruler className="w-4 h-4 text-sky-400" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    Size &amp; Impact Energy
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    {selectedAsteroid.name.replace(/[()]/g, '')} vs. Earth skyline
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-base font-bold text-white">
-                  Size &amp; Impact Energy
-                </h2>
-                <p className="text-xs text-slate-400">
-                  {selectedAsteroid.name.replace(/[()]/g, '')} vs. Earth skyline
-                </p>
-              </div>
+
+              <button
+                onClick={() => {
+                  soundFx.playBlip(440);
+                  onClose();
+                }}
+                className="p-2 rounded-xl hud-btn"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <button
-              onClick={() => {
-                soundFx.playBlip(440);
-                onClose();
-              }}
-              className="p-2 rounded-xl hud-btn"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+            {/* Headline Scale + Kinetic Energy Bento Strip */}
+            <div className="px-6 pt-4 pb-1">
+              <div className="hud-bento-grid grid-cols-1 sm:grid-cols-3">
+                <div className="hud-bento-cell">
+                  <span className="hud-label block">Estimated Diameter</span>
+                  <div className="text-lg font-bold text-sky-300 font-mono-hud mt-0.5">
+                    {Math.round(minDiaMeters)}–{Math.round(maxDiaMeters)}{' '}
+                    <span className="text-xs font-normal text-slate-400 font-sans-hud">m</span>
+                  </div>
+                  <div className="text-[11px] text-slate-400 font-mono-hud mt-0.5">
+                    ~{Math.round((minDiaMeters + maxDiaMeters) * 1.64)} ft
+                  </div>
+                </div>
 
-          {/* Headline Scale + Kinetic Energy Summary */}
-          <div className="px-6 py-3.5 bg-white/[0.03] border-b border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <span className="text-[11px] text-slate-400">Estimated Diameter</span>
-              <div className="text-xl font-bold text-sky-300 font-mono-hud mt-0.5">
-                {Math.round(minDiaMeters)}–{Math.round(maxDiaMeters)}{' '}
-                <span className="text-xs font-normal text-slate-400 font-sans-hud">m</span>
-              </div>
-              <div className="text-[11px] text-slate-400 font-mono-hud mt-0.5">
-                ~{Math.round((minDiaMeters + maxDiaMeters) * 1.64)} ft
+                <div className="hud-bento-cell">
+                  <span className="hud-label block">Est. Mass &amp; Speed</span>
+                  <div className="text-lg font-bold text-white font-mono-hud mt-0.5">
+                    {formatMassKg(estMassKg)}
+                  </div>
+                  <div className="text-[11px] text-slate-400 font-mono-hud mt-0.5">
+                    at {velKms.toFixed(1)} km/s
+                  </div>
+                </div>
+
+                <div className="hud-bento-cell">
+                  <span className="hud-label flex items-center gap-1">
+                    <Flame className="w-3 h-3 text-amber-400" />
+                    Kinetic Yield
+                  </span>
+                  <div className="text-lg font-bold text-amber-300 font-mono-hud mt-0.5">
+                    {formatMegatons(megatonsTnt)}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5 truncate" title={energyBenchmark}>
+                    {energyBenchmark}
+                  </div>
+                </div>
               </div>
             </div>
-
-            <div>
-              <span className="text-[11px] text-slate-400">Est. Mass &amp; Speed</span>
-              <div className="text-xl font-bold text-white font-mono-hud mt-0.5">
-                {formatMassKg(estMassKg)}
-              </div>
-              <div className="text-[11px] text-slate-400 font-mono-hud mt-0.5">
-                at {velKms.toFixed(1)} km/s
-              </div>
-            </div>
-
-            <div>
-              <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                <Flame className="w-3 h-3 text-amber-400" />
-                Kinetic Yield
-              </span>
-              <div className="text-xl font-bold text-amber-300 font-mono-hud mt-0.5">
-                {formatMegatons(megatonsTnt)}
-              </div>
-              <div className="text-[11px] text-slate-400 mt-0.5 truncate" title={energyBenchmark}>
-                {energyBenchmark}
-              </div>
-            </div>
-          </div>
 
           {/* Scrollable Visual Body */}
           <div className="flex-1 overflow-y-auto p-6 space-y-5">
@@ -296,8 +304,9 @@ export const SizeComparisonModal: React.FC<{
               Note: Kinetic yield is an educational estimate assuming a spherical stony body (density 2.6 g/cm³) at average diameter and current encounter velocity.
             </p>
           </div>
+          </motion.div>
         </motion.div>
-      </div>
+      )}
     </AnimatePresence>
   );
 };
