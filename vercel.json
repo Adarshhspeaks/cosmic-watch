@@ -14,9 +14,24 @@
       ]
     }
   ],
+  "functions": {
+    "api/refresh-satellites.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "refresh-celestrak-omm": {
+      "schedule": "0 */4 * * *",
+      "function": "api/refresh-satellites"
+    }
+  },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]

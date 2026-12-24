@@ -15,11 +15,14 @@
     "@supabase/supabase-js": "^2.112.4",
     "@types/canvas-confetti": "^1.9.0",
     "@types/three": "^0.185.4",
+    "@vercel/functions": "^4.0.8",
+    "@vercel/schedules": "^0.1.0",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^13.1.1",
     "lucide-react": "^1.34.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "satellite.js": "^7.2.0",
     "three": "^0.185.1"
   },
   "devDependencies": {
