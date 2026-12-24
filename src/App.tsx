@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AsteroidProvider, useAsteroid } from './context/AsteroidContext';
+import { SatelliteProvider, useSatellites } from './context/SatelliteContext';
 import { SpaceScene } from './components/3d/SpaceScene';
 import { TopNav } from './components/hud/TopNav';
 import { CategoryTabs } from './components/hud/CategoryTabs';
@@ -9,6 +10,7 @@ import { ExplorerPanel } from './components/hud/ExplorerPanel';
 import { TimeScrubber } from './components/hud/TimeScrubber';
 import { AsteroidEyesCard } from './components/hud/AsteroidEyesCard';
 import { CelestialDrawer } from './components/hud/CelestialDrawer';
+import { SatellitePanel } from './components/hud/SatellitePanel';
 import { SolarSystemBar } from './components/hud/SolarSystemBar';
 import { SizeComparisonModal } from './components/hud/SizeComparisonModal';
 import { WatchlistModal } from './components/hud/WatchlistModal';
@@ -49,10 +51,12 @@ const MainDashboard: React.FC = () => {
     selectMoon,
     focusOnAsteroid,
     focusOnCelestialBody,
+    focusOnEarthSatellites,
     resetCamera,
     timeSpeed,
     setTimeSpeed
   } = useAsteroid();
+  const { isPanelOpen: isSatellitePanelOpen, setIsPanelOpen: setSatellitePanelOpen } = useSatellites();
   const { isWatchlistModalOpen, closeWatchlistModal } = useAuth();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [tourIndex, setTourIndex] = useState<number | null>(null);
@@ -143,6 +147,8 @@ const MainDashboard: React.FC = () => {
           selectAsteroid(null);
           selectCelestialBody(null);
           selectMoon(null);
+        } else if (isSatellitePanelOpen) {
+          setSatellitePanelOpen(false);
         }
       }
     };
@@ -163,10 +169,19 @@ const MainDashboard: React.FC = () => {
     selectedMoon,
     selectAsteroid,
     selectCelestialBody,
-    selectMoon
+    selectMoon,
+    isSatellitePanelOpen,
+    setSatellitePanelOpen
   ]);
 
-  const hasRightDrawer = Boolean(selectedCelestialBody || selectedMoon);
+  // Close satellite drawer cleanly if a celestial body or asteroid is opened instead
+  useEffect(() => {
+    if (selectedCelestialBody || selectedMoon || selectedAsteroid) {
+      setSatellitePanelOpen(false);
+    }
+  }, [selectedCelestialBody, selectedMoon, selectedAsteroid, setSatellitePanelOpen]);
+
+  const hasRightDrawer = Boolean(selectedCelestialBody || selectedMoon || isSatellitePanelOpen);
 
   return (
     <div className="relative w-full h-[100dvh] bg-[#02050d] overflow-hidden">
@@ -243,9 +258,8 @@ const MainDashboard: React.FC = () => {
         <div className="flex-1 min-h-0 flex items-stretch justify-between gap-3">
           {/* Left Column */}
           <div
-            className={`${
-              hasRightDrawer ? 'hidden md:flex' : 'flex'
-            } flex-col justify-end md:justify-start gap-2 min-h-0 w-full md:max-w-[352px] pointer-events-none`}
+            className={`${hasRightDrawer ? 'hidden md:flex' : 'flex'
+              } flex-col justify-end md:justify-start gap-2 min-h-0 w-full md:max-w-[352px] pointer-events-none`}
           >
             <AnimatePresence mode="wait">
               {selectedAsteroid ? <AsteroidEyesCard key="asteroid-card" /> : <ExplorerPanel key="explorer-panel" />}
@@ -255,14 +269,17 @@ const MainDashboard: React.FC = () => {
           {/* Center 3D Space Viewport */}
           <div className="hidden md:block flex-1" />
 
-          {/* Right Column: Celestial Body Drawer */}
+          {/* Right Column: Celestial Body or Satellite Drawer */}
           <div
-            className={`${
-              hasRightDrawer ? 'flex w-full md:w-auto' : 'hidden md:flex'
-            } items-end md:items-stretch justify-end min-h-0 pointer-events-none`}
+            className={`${hasRightDrawer ? 'flex w-full md:w-auto' : 'hidden md:flex'
+              } items-end md:items-stretch justify-end min-h-0 pointer-events-none`}
           >
             <AnimatePresence>
-              {hasRightDrawer && <CelestialDrawer />}
+              {(selectedCelestialBody || selectedMoon) ? (
+                <CelestialDrawer />
+              ) : isSatellitePanelOpen ? (
+                <SatellitePanel onFocusEarthClose={focusOnEarthSatellites} />
+              ) : null}
             </AnimatePresence>
           </div>
         </div>
@@ -328,7 +345,9 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AuthProvider>
         <AsteroidProvider>
-          <MainDashboard />
+          <SatelliteProvider>
+            <MainDashboard />
+          </SatelliteProvider>
         </AsteroidProvider>
       </AuthProvider>
     </MotionConfig>

@@ -12,9 +12,11 @@ import {
   Sparkles,
   Info,
   Layers,
-  ChevronRight
+  ChevronRight,
+  Satellite
 } from 'lucide-react';
 import { useAsteroid } from '../../context/AsteroidContext';
+import { useSatellites } from '../../context/SatelliteContext';
 import { soundFx } from '../../services/soundEffects';
 import { SpotlightPanel } from '../common/MotionPrimitives';
 import { ProceduralPlanets3D } from '../3d/ProceduralPlanets3D';
@@ -37,8 +39,11 @@ export const CelestialDrawer: React.FC = () => {
     selectedMoon,
     selectCelestialBody,
     selectMoon,
-    focusOnCelestialBody
+    focusOnCelestialBody,
+    focusOnEarthSatellites
   } = useAsteroid();
+
+  const { setShowSatellites, setIsPanelOpen: setSatPanelOpen } = useSatellites();
 
   if (!selectedCelestialBody && !selectedMoon) return null;
 
@@ -196,6 +201,21 @@ export const CelestialDrawer: React.FC = () => {
                   {body.detailedOverview}
                 </p>
               </div>
+            )}
+
+            {/* Earth Satellite Tracker Launch Button */}
+            {body?.id === 'earth' && !isMoonView && (
+              <button
+                onClick={() => {
+                  setShowSatellites(true);
+                  setSatPanelOpen(true);
+                  focusOnEarthSatellites();
+                }}
+                className="w-full py-2 px-3 rounded-xl hud-btn hud-btn-primary flex items-center justify-center gap-2 text-xs font-medium"
+              >
+                <Satellite className="w-3.5 h-3.5" />
+                <span>Inspect Live Earth Satellites (OMM)</span>
+              </button>
             )}
 
             {/* Atmosphere */}

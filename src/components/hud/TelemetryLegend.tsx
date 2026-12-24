@@ -56,6 +56,21 @@ export const TelemetryLegend: React.FC = () => {
                 <span className="w-2.5 h-2.5 rounded-full bg-violet-400 shrink-0" />
                 <span>Spacecraft Mission Target</span>
               </div>
+              <div className="pt-1.5 mt-1 border-t border-white/10 space-y-1.5">
+                <div className="text-[10px] uppercase tracking-wider text-slate-400">Earth Satellites (CelesTrak OMM)</div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0" />
+                  <span>LEO (&lt; 2,000 km)</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                  <span>MEO (GPS / Galileo)</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                  <span>GEO (~35,786 km)</span>
+                </div>
+              </div>
             </div>
 
             <div className="pt-2.5 border-t border-white/10 text-[11px] text-slate-400 space-y-1.5">

@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAsteroid } from '../../context/AsteroidContext';
+import { useSatellites } from '../../context/SatelliteContext';
 import { soundFx } from '../../services/soundEffects';
-import { Orbit, Disc, Layers, Tag, Grid, SlidersHorizontal } from 'lucide-react';
+import { Orbit, Disc, Layers, Tag, Grid, SlidersHorizontal, Satellite } from 'lucide-react';
 import { SpotlightPanel } from '../common/MotionPrimitives';
 
 interface CelestialNavTarget {
@@ -90,6 +91,7 @@ export const SolarSystemBar: React.FC = () => {
   const {
     selectedCelestialBody,
     focusOnCelestialBody,
+    focusOnEarthSatellites,
     showOrbits,
     showMoonOrbits,
     showAsteroidBelt,
@@ -101,6 +103,13 @@ export const SolarSystemBar: React.FC = () => {
     setShowLabels,
     setShowGrid
   } = useAsteroid();
+
+  const {
+    showSatellites,
+    setShowSatellites,
+    isPanelOpen: isSatPanelOpen,
+    setIsPanelOpen: setSatPanelOpen
+  } = useSatellites();
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -122,11 +131,12 @@ export const SolarSystemBar: React.FC = () => {
     focusOnCelestialBody(id);
   };
 
-  const activeLayersCount = [showOrbits, showMoonOrbits, showAsteroidBelt, showLabels, showGrid].filter(Boolean).length;
+  const activeLayersCount = [showOrbits, showMoonOrbits, showAsteroidBelt, showSatellites, showLabels, showGrid].filter(Boolean).length;
 
   const layerItems = [
     { label: 'Orbital Paths', active: showOrbits, toggle: () => setShowOrbits(!showOrbits), icon: <Orbit className="w-3.5 h-3.5" />, accent: 'bg-sky-400' },
     { label: 'Moon Orbits', active: showMoonOrbits, toggle: () => setShowMoonOrbits(!showMoonOrbits), icon: <Disc className="w-3.5 h-3.5" />, accent: 'bg-sky-400' },
+    { label: 'Earth Satellites', active: showSatellites, toggle: () => setShowSatellites(!showSatellites), icon: <Satellite className="w-3.5 h-3.5" />, accent: 'bg-sky-400' },
     { label: 'Asteroid Belt', active: showAsteroidBelt, toggle: () => setShowAsteroidBelt(!showAsteroidBelt), icon: <Layers className="w-3.5 h-3.5" />, accent: 'bg-amber-400' },
     { label: '3D Labels', active: showLabels, toggle: () => setShowLabels(!showLabels), icon: <Tag className="w-3.5 h-3.5" />, accent: 'bg-sky-400' },
     { label: 'Distance Grid', active: showGrid, toggle: () => setShowGrid(!showGrid), icon: <Grid className="w-3.5 h-3.5" />, accent: 'bg-sky-400' }
@@ -146,7 +156,7 @@ export const SolarSystemBar: React.FC = () => {
           >
             <div className="px-2 py-1 text-[11px] font-medium text-slate-400 flex items-center justify-between">
               <span>Scene Layers</span>
-              <span className="font-mono-hud text-[10px] text-slate-500">{activeLayersCount}/5</span>
+              <span className="font-mono-hud text-[10px] text-slate-500">{activeLayersCount}/6</span>
             </div>
             {layerItems.map((item) => (
               <button
@@ -241,6 +251,30 @@ export const SolarSystemBar: React.FC = () => {
         </div>
 
         <div className="w-px h-4 bg-white/10 mx-1 shrink-0" />
+
+        {/* Earth Satellites Quick Focus & Inspector Trigger */}
+        <motion.button
+          whileTap={{ scale: 0.94 }}
+          onClick={() => {
+            if (isSatPanelOpen) {
+              soundFx.playBlip(520, 0.02);
+              setSatPanelOpen(false);
+            } else {
+              setShowSatellites(true);
+              setSatPanelOpen(true);
+              focusOnEarthSatellites();
+            }
+          }}
+          title="Track Live Earth Satellites (CelesTrak OMM + SGP4)"
+          className={`px-2.5 py-1 rounded-full flex items-center gap-1.5 transition-all shrink-0 ${
+            isSatPanelOpen
+              ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35'
+              : 'text-slate-300 hover:text-white hover:bg-white/[0.08] border border-transparent'
+          }`}
+        >
+          <Satellite className="w-3.5 h-3.5 text-sky-400" />
+          <span className="font-medium">Satellites</span>
+        </motion.button>
 
         {/* Layers Popover Trigger */}
         <motion.button
