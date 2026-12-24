@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { MotionConfig, motion, AnimatePresence } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AsteroidProvider, useAsteroid } from './context/AsteroidContext';
@@ -15,9 +15,11 @@ import { WatchlistModal } from './components/hud/WatchlistModal';
 import { AlertBanner } from './components/hud/AlertBanner';
 import { TelemetryLegend } from './components/hud/TelemetryLegend';
 import { CommandSearchModal } from './components/hud/CommandSearchModal';
-import { CinematicLoadingScreen } from './components/hud/CinematicLoadingScreen';
 import { ChevronRight, X } from 'lucide-react';
 import { soundFx } from './services/soundEffects';
+
+const IntroCinematic = lazy(() => import('./components/3d/IntroCinematic'));
+const INTRO_SEEN_KEY = 'cosmic_watch_intro_seen_v1';
 
 interface TourStop {
   label: string;
@@ -36,7 +38,6 @@ const TOUR_STOPS: TourStop[] = [
 
 const MainDashboard: React.FC = () => {
   const {
-    loading,
     isSizeModalOpen,
     closeSizeModal,
     selectedAsteroid,
@@ -55,22 +56,23 @@ const MainDashboard: React.FC = () => {
   const { isWatchlistModalOpen, closeWatchlistModal } = useAuth();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [tourIndex, setTourIndex] = useState<number | null>(null);
-  const [introTimerDone, setIntroTimerDone] = useState(false);
-  const [bootFinished, setBootFinished] = useState(false);
-  const [sceneMounted, setSceneMounted] = useState(false);
+  const [showIntro, setShowIntro] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try {
+      return sessionStorage.getItem(INTRO_SEEN_KEY) !== '1';
+    } catch {
+      return true;
+    }
+  });
 
-  if (!bootFinished && introTimerDone && !loading) {
-    setBootFinished(true);
-  }
-
-  useEffect(() => {
-    // Defer heavy WebGL SpaceScene mount slightly so the loading cruiser paints at t=0ms
-    const mountTimer = setTimeout(() => setSceneMounted(true), 80);
-    const introTimer = setTimeout(() => setIntroTimerDone(true), 1800);
-    return () => {
-      clearTimeout(mountTimer);
-      clearTimeout(introTimer);
-    };
+  const handleIntroComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage failures
+    }
+    setShowIntro(false);
   }, []);
 
   const goToTourStop = useCallback(
@@ -169,21 +171,17 @@ const MainDashboard: React.FC = () => {
   return (
     <div className="relative w-full h-[100dvh] bg-[#02050d] overflow-hidden">
       {/* 3D WebGL Heliocentric Space Scene */}
-      {sceneMounted && <SpaceScene />}
+      <SpaceScene />
 
       {/* Subtle Atmospheric Edge Vignette */}
       <div className="space-vignette fixed inset-0 z-10" />
 
-      {/* Cinematic Spaceship Loading Screen (initial boot only) */}
-      <AnimatePresence>
-        {!bootFinished && (
-          <CinematicLoadingScreen
-            key="cinematic-loading-screen"
-            isLoadingData={loading}
-            onSkip={() => setBootFinished(true)}
-          />
-        )}
-      </AnimatePresence>
+      {/* Lazy-loaded Sci-Fi Opening Sequence (plays once per visit) */}
+      {showIntro && (
+        <Suspense fallback={null}>
+          <IntroCinematic onComplete={handleIntroComplete} />
+        </Suspense>
+      )}
 
       {/* Zero-Overlap Responsive HUD Shell */}
       <div className="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-2.5 sm:p-3.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] gap-2">
