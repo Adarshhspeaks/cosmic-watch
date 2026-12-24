@@ -84,7 +84,7 @@ export const SpaceScene: React.FC = () => {
           rotateSpeed={0.7}
           zoomSpeed={0.9}
           panSpeed={0.6}
-          minDistance={1.8}
+          minDistance={1.15}
           maxDistance={550}
           maxPolarAngle={Math.PI / 2 + 0.3}
           touches={{

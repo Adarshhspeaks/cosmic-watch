@@ -12,6 +12,7 @@ import {
 import { CELESTIAL_BODIES, type CelestialBodyData, type MoonDef } from '../../services/celestialData';
 import { soundFx } from '../../services/soundEffects';
 import { createPlanet } from '../../services/createPlanet';
+import { EarthSatellites } from './EarthSatellites';
 
 interface EarthProps {
   simulationDays: number;
@@ -134,6 +135,11 @@ export const Earth: React.FC<EarthProps> = ({
         {/* Core Earth Globe with 23.44° Axial Tilt */}
         <group rotation={[0.409, 0, 0]}>
           <primitive object={earthModel} />
+          <EarthSatellites
+            simulationDays={simulationDays}
+            showLabels={showLabels}
+            onHoverSatellite={onHoverTarget}
+          />
         </group>
 
         {/* Moon Orbit Ring (1 Lunar Distance ~ 384,400 km) */}

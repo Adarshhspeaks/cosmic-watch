@@ -4,7 +4,7 @@ import type { CelestialBodyData, MoonDef } from '../services/celestialData';
 import { CELESTIAL_BODIES } from '../services/celestialData';
 import { fetchNeoWsFeed } from '../services/nasaApi';
 import { soundFx } from '../services/soundEffects';
-import { getPlanetPosition, PLANETS } from '../services/orbitMath';
+import { getPlanetPosition, getEarthPositionAtDays, PLANETS } from '../services/orbitMath';
 
 export interface HoveredTargetInfo {
   name: string;
@@ -64,6 +64,7 @@ interface AsteroidContextType {
   lastSyncTime: Date;
   focusOnAsteroid: (asteroidId: string) => void;
   focusOnEarth: (pos?: [number, number, number]) => void;
+  focusOnEarthSatellites: () => void;
   focusOnSun: () => void;
   focusOnPlanetPosition: (name: string, pos: [number, number, number]) => void;
   focusOnCelestialBody: (bodyId: string) => void;
@@ -330,6 +331,17 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [selectCelestialBody]
   );
 
+  const focusOnEarthSatellites = useCallback(() => {
+    const earthPos = getEarthPositionAtDays(simulationDays);
+    setSelectedAsteroid(null);
+    setSelectedCelestialBody(null);
+    setSelectedMoon(null);
+    setTargetFocusName('Earth Satellites');
+    setCameraLookAt(earthPos);
+    setCameraTarget([earthPos[0] + 1.85, earthPos[1] + 1.05, earthPos[2] + 2.35]);
+    soundFx.playLockOn();
+  }, [simulationDays]);
+
   const focusOnSun = useCallback(() => {
     const sunBody = CELESTIAL_BODIES.sun;
     selectCelestialBody(sunBody, [0, 0, 0]);
@@ -500,6 +512,7 @@ export const AsteroidProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         selectMoon,
         focusOnAsteroid,
         focusOnEarth,
+        focusOnEarthSatellites,
         focusOnSun,
         focusOnPlanetPosition,
         focusOnCelestialBody,
