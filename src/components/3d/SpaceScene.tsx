@@ -69,8 +69,8 @@ export const SpaceScene: React.FC = () => {
         <Stars
           radius={600}
           depth={120}
-          count={9000}
-          factor={5.5}
+          count={3500}
+          factor={5.2}
           saturation={0.1}
           fade
           speed={1.0}

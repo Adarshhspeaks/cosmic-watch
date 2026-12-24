@@ -20,25 +20,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.21, estimated_diameter_max: 0.28 },
       feet: { estimated_diameter_min: 1115, estimated_diameter_max: 1476 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0],
-        close_approach_date_full: '2029-Apr-13 21:46',
-        epoch_date_close_approach: Date.now() + 86400000 * 2,
-        relative_velocity: {
-          kilometers_per_second: '30.73',
-          kilometers_per_hour: '110628',
-          miles_per_hour: '68741'
-        },
-        miss_distance: {
-          astronomical: '0.00021',
-          lunar: '0.082',
-          kilometers: '31600',
-          miles: '19635'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '652',
       orbit_determination_date: '2024-Jan-01',
@@ -81,25 +62,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.48, estimated_diameter_max: 0.53 },
       feet: { estimated_diameter_min: 2559, estimated_diameter_max: 2788 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Oct-04 14:20',
-        epoch_date_close_approach: Date.now() + 86400000 * 3,
-        relative_velocity: {
-          kilometers_per_second: '22.8',
-          kilometers_per_hour: '82080',
-          miles_per_hour: '51002'
-        },
-        miss_distance: {
-          astronomical: '0.071',
-          lunar: '27.6',
-          kilometers: '10620000',
-          miles: '6598960'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '320',
       orbit_determination_date: '2024-Feb-01',
@@ -142,25 +104,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.3, estimated_diameter_max: 0.32 },
       feet: { estimated_diameter_min: 1575, estimated_diameter_max: 1706 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 5).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Sep-23 04:12',
-        epoch_date_close_approach: Date.now() + 86400000 * 5,
-        relative_velocity: {
-          kilometers_per_second: '27.7',
-          kilometers_per_hour: '99720',
-          miles_per_hour: '61963'
-        },
-        miss_distance: {
-          astronomical: '0.005',
-          lunar: '1.95',
-          kilometers: '748000',
-          miles: '464785'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '500',
       orbit_determination_date: '2023-Dec-15',
@@ -203,25 +146,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.53, estimated_diameter_max: 0.57 },
       feet: { estimated_diameter_min: 2821, estimated_diameter_max: 3018 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 8).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Dec-12 09:30',
-        epoch_date_close_approach: Date.now() + 86400000 * 8,
-        relative_velocity: {
-          kilometers_per_second: '18.4',
-          kilometers_per_hour: '66240',
-          miles_per_hour: '41160'
-        },
-        miss_distance: {
-          astronomical: '0.063',
-          lunar: '24.5',
-          kilometers: '9420000',
-          miles: '5853315'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '145',
       orbit_determination_date: '2024-Jan-08',
@@ -262,25 +186,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.07, estimated_diameter_max: 0.16 },
       feet: { estimated_diameter_min: 393, estimated_diameter_max: 853 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 1).toISOString().split('T')[0],
-        close_approach_date_full: '2024-Jun-29 13:41',
-        epoch_date_close_approach: Date.now() + 86400000 * 1,
-        relative_velocity: {
-          kilometers_per_second: '9.37',
-          kilometers_per_hour: '33732',
-          miles_per_hour: '20960'
-        },
-        miss_distance: {
-          astronomical: '0.0019',
-          lunar: '0.75',
-          kilometers: '290000',
-          miles: '180197'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '32',
       orbit_determination_date: '2024-Jul-05',
@@ -321,25 +226,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 1.49, estimated_diameter_max: 3.35 },
       feet: { estimated_diameter_min: 7874, estimated_diameter_max: 17716 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 12).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Oct-10 18:00',
-        epoch_date_close_approach: Date.now() + 86400000 * 12,
-        relative_velocity: {
-          kilometers_per_second: '35.1',
-          kilometers_per_hour: '126360',
-          miles_per_hour: '78516'
-        },
-        miss_distance: {
-          astronomical: '0.046',
-          lunar: '18.1',
-          kilometers: '6940000',
-          miles: '4312316'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '120',
       orbit_determination_date: '2024-Jan-10',
@@ -380,25 +266,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 2.73, estimated_diameter_max: 3.04 },
       feet: { estimated_diameter_min: 14435, estimated_diameter_max: 16076 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 4).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Sep-01 12:30',
-        epoch_date_close_approach: Date.now() + 86400000 * 4,
-        relative_velocity: {
-          kilometers_per_second: '13.53',
-          kilometers_per_hour: '48708',
-          miles_per_hour: '30265'
-        },
-        miss_distance: {
-          astronomical: '0.047',
-          lunar: '18.4',
-          kilometers: '7060000',
-          miles: '4386880'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '280',
       orbit_determination_date: '2024-Jan-02',
@@ -440,25 +307,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 10.4, estimated_diameter_max: 20.5 },
       feet: { estimated_diameter_min: 55118, estimated_diameter_max: 108267 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 6).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Sep-15 08:20',
-        epoch_date_close_approach: Date.now() + 86400000 * 6,
-        relative_velocity: {
-          kilometers_per_second: '5.85',
-          kilometers_per_hour: '21060',
-          miles_per_hour: '13086'
-        },
-        miss_distance: {
-          astronomical: '0.178',
-          lunar: '69.3',
-          kilometers: '26700000',
-          miles: '16590600'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '890',
       orbit_determination_date: '2024-Jan-01',
@@ -501,25 +349,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 3.16, estimated_diameter_max: 3.85 },
       feet: { estimated_diameter_min: 16732, estimated_diameter_max: 20341 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 14).toISOString().split('T')[0],
-        close_approach_date_full: '2026-Dec-16 23:00',
-        epoch_date_close_approach: Date.now() + 86400000 * 14,
-        relative_velocity: {
-          kilometers_per_second: '34.2',
-          kilometers_per_hour: '123120',
-          miles_per_hour: '76503'
-        },
-        miss_distance: {
-          astronomical: '0.068',
-          lunar: '26.4',
-          kilometers: '10170000',
-          miles: '6319343'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '210',
       orbit_determination_date: '2024-Jan-05',
@@ -560,25 +389,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.13, estimated_diameter_max: 0.21 },
       feet: { estimated_diameter_min: 721, estimated_diameter_max: 1148 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 5).toISOString().split('T')[0],
-        close_approach_date_full: '2024-Sep-17 10:19',
-        epoch_date_close_approach: Date.now() + 86400000 * 5,
-        relative_velocity: {
-          kilometers_per_second: '8.88',
-          kilometers_per_hour: '31968',
-          miles_per_hour: '19864'
-        },
-        miss_distance: {
-          astronomical: '0.0067',
-          lunar: '2.6',
-          kilometers: '998000',
-          miles: '620128'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '40',
       orbit_determination_date: '2024-Sep-20',
@@ -619,25 +429,6 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
       miles: { estimated_diameter_min: 0.02, estimated_diameter_max: 0.06 },
       feet: { estimated_diameter_min: 131, estimated_diameter_max: 295 }
     },
-    close_approach_data: [
-      {
-        close_approach_date: new Date(Date.now() + 86400000 * 7).toISOString().split('T')[0],
-        close_approach_date_full: '2023-Mar-25 19:50',
-        epoch_date_close_approach: Date.now() + 86400000 * 7,
-        relative_velocity: {
-          kilometers_per_second: '7.78',
-          kilometers_per_hour: '28008',
-          miles_per_hour: '17403'
-        },
-        miss_distance: {
-          astronomical: '0.00116',
-          lunar: '0.45',
-          kilometers: '174000',
-          miles: '108118'
-        },
-        orbiting_body: 'Earth'
-      }
-    ],
     orbital_data: {
       orbit_id: '25',
       orbit_determination_date: '2023-Apr-02',
@@ -667,7 +458,7 @@ export const FAMOUS_AND_MISSION_ASTEROIDS: Partial<AsteroidItem>[] = [
 
 const NASA_BASE_URL = 'https://api.nasa.gov/neo/rest/v1';
 export const BUILTIN_NASA_API_KEY = import.meta.env.VITE_NASA_API_KEY || 'DEMO_KEY';
-const CACHE_KEY_FEED = 'cosmic_watch_live_feed_cache_v2';
+const CACHE_KEY_FEED = 'cosmic_watch_live_feed_cache_v3';
 
 export function formatDate(date: Date): string {
   return date.toISOString().split('T')[0];
@@ -711,10 +502,12 @@ export async function fetchNeoWsFeed(
     // Ignore cache read error
   }
 
-  // Attempt live fetch from NASA NeoWs API using built-in key
+  // Attempt live fetch from NASA NeoWs API using built-in key (with 4.5s timeout guard)
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 4500);
   try {
     const url = `${NASA_BASE_URL}/feed?start_date=${start}&end_date=${end}&api_key=${BUILTIN_NASA_API_KEY}`;
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: controller.signal });
 
     if (!response.ok) {
       throw new Error(`NASA API returned HTTP ${response.status}`);
@@ -770,6 +563,8 @@ export async function fetchNeoWsFeed(
       isFallback: true,
       error: message
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

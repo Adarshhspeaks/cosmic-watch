@@ -15,7 +15,8 @@ import { WatchlistModal } from './components/hud/WatchlistModal';
 import { AlertBanner } from './components/hud/AlertBanner';
 import { TelemetryLegend } from './components/hud/TelemetryLegend';
 import { CommandSearchModal } from './components/hud/CommandSearchModal';
-import { Orbit, ChevronRight, X } from 'lucide-react';
+import { CinematicLoadingScreen } from './components/hud/CinematicLoadingScreen';
+import { ChevronRight, X } from 'lucide-react';
 import { soundFx } from './services/soundEffects';
 
 interface TourStop {
@@ -54,6 +55,23 @@ const MainDashboard: React.FC = () => {
   const { isWatchlistModalOpen, closeWatchlistModal } = useAuth();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [tourIndex, setTourIndex] = useState<number | null>(null);
+  const [introTimerDone, setIntroTimerDone] = useState(false);
+  const [bootFinished, setBootFinished] = useState(false);
+  const [sceneMounted, setSceneMounted] = useState(false);
+
+  if (!bootFinished && introTimerDone && !loading) {
+    setBootFinished(true);
+  }
+
+  useEffect(() => {
+    // Defer heavy WebGL SpaceScene mount slightly so the loading cruiser paints at t=0ms
+    const mountTimer = setTimeout(() => setSceneMounted(true), 80);
+    const introTimer = setTimeout(() => setIntroTimerDone(true), 1800);
+    return () => {
+      clearTimeout(mountTimer);
+      clearTimeout(introTimer);
+    };
+  }, []);
 
   const goToTourStop = useCallback(
     (idx: number) => {
@@ -151,40 +169,19 @@ const MainDashboard: React.FC = () => {
   return (
     <div className="relative w-full h-[100dvh] bg-[#02050d] overflow-hidden">
       {/* 3D WebGL Heliocentric Space Scene */}
-      <SpaceScene />
+      {sceneMounted && <SpaceScene />}
 
       {/* Subtle Atmospheric Edge Vignette */}
       <div className="space-vignette fixed inset-0 z-10" />
 
-      {/* Loading Overlay */}
+      {/* Cinematic Spaceship Loading Screen (initial boot only) */}
       <AnimatePresence>
-        {loading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#02050d]/85 backdrop-blur-md pointer-events-none"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
-              className="hud-panel px-7 py-5 rounded-2xl text-center space-y-3 max-w-sm mx-4"
-            >
-              <div className="relative flex items-center justify-center w-11 h-11 mx-auto rounded-full bg-sky-500/10 border border-sky-400/30">
-                <Orbit className="w-5 h-5 text-sky-400 animate-spin" style={{ animationDuration: '3s' }} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold tracking-wide text-white">
-                  Initializing Solar System
-                </h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Computing Keplerian ephemerides, planetary moons &amp; NEO trajectories…
-                </p>
-              </div>
-            </motion.div>
-          </motion.div>
+        {!bootFinished && (
+          <CinematicLoadingScreen
+            key="cinematic-loading-screen"
+            isLoadingData={loading}
+            onSkip={() => setBootFinished(true)}
+          />
         )}
       </AnimatePresence>
 

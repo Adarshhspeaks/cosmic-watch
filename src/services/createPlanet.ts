@@ -121,31 +121,69 @@ export const PLANET_SPECS: PlanetModelSpec[] = [
 const textureCache = new Map<string, THREE.Texture>();
 const sharedLoader = new THREE.TextureLoader();
 
-// 3D value noise from planets.html
-function hashVal(x: number, y: number, z: number) {
-  const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-  return n - Math.floor(n);
-}
+// Precomputed O(1) 3D lattice value table (eliminates Math.sin hashes & GC array allocations)
+const TABLE_MASK = 255;
+const PERM = new Uint8Array(512);
+const RAND_VAL = new Float32Array(256);
+(() => {
+  let s = 1337;
+  const lcg = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+  for (let i = 0; i < 256; i++) {
+    PERM[i] = i;
+    RAND_VAL[i] = lcg();
+  }
+  for (let i = 255; i > 0; i--) {
+    const j = Math.floor(lcg() * (i + 1));
+    const tmp = PERM[i];
+    PERM[i] = PERM[j];
+    PERM[j] = tmp;
+  }
+  for (let i = 0; i < 256; i++) {
+    PERM[i + 256] = PERM[i];
+  }
+})();
 
-function vn(x: number, y: number, z: number) {
-  const X = Math.floor(x);
-  const Y = Math.floor(y);
-  const Z = Math.floor(z);
-  let u = x - X;
-  let v = y - Y;
-  let w = z - Z;
+function vn(x: number, y: number, z: number): number {
+  const X = Math.floor(x) & TABLE_MASK;
+  const Y = Math.floor(y) & TABLE_MASK;
+  const Z = Math.floor(z) & TABLE_MASK;
+  let u = x - Math.floor(x);
+  let v = y - Math.floor(y);
+  let w = z - Math.floor(z);
   u = u * u * (3 - 2 * u);
   v = v * v * (3 - 2 * v);
   w = w * w * (3 - 2 * w);
-  const L = (a: number, b: number, t: number) => a + (b - a) * t;
-  return L(
-    L(L(hashVal(X, Y, Z), hashVal(X + 1, Y, Z), u), L(hashVal(X, Y + 1, Z), hashVal(X + 1, Y + 1, Z), u), v),
-    L(L(hashVal(X, Y, Z + 1), hashVal(X + 1, Y, Z + 1), u), L(hashVal(X, Y + 1, Z + 1), hashVal(X + 1, Y + 1, Z + 1), u), v),
-    w
-  );
+
+  const pX0 = PERM[X];
+  const pX1 = PERM[X + 1];
+  const p00 = PERM[pX0 + Y];
+  const p10 = PERM[pX1 + Y];
+  const p01 = PERM[pX0 + Y + 1];
+  const p11 = PERM[pX1 + Y + 1];
+
+  const c000 = RAND_VAL[PERM[p00 + Z]];
+  const c100 = RAND_VAL[PERM[p10 + Z]];
+  const c010 = RAND_VAL[PERM[p01 + Z]];
+  const c110 = RAND_VAL[PERM[p11 + Z]];
+  const c001 = RAND_VAL[PERM[p00 + Z + 1]];
+  const c101 = RAND_VAL[PERM[p10 + Z + 1]];
+  const c011 = RAND_VAL[PERM[p01 + Z + 1]];
+  const c111 = RAND_VAL[PERM[p11 + Z + 1]];
+
+  const nx00 = c000 + (c100 - c000) * u;
+  const nx10 = c010 + (c110 - c010) * u;
+  const nx01 = c001 + (c101 - c001) * u;
+  const nx11 = c011 + (c111 - c011) * u;
+
+  const nxy0 = nx00 + (nx10 - nx00) * v;
+  const nxy1 = nx01 + (nx11 - nx01) * v;
+  return nxy0 + (nxy1 - nxy0) * w;
 }
 
-function fbm(x: number, y: number, z: number, octaves: number) {
+function fbm(x: number, y: number, z: number, octaves: number): number {
   let s = 0;
   let a = 0.5;
   let f = 1;
@@ -155,19 +193,6 @@ function fbm(x: number, y: number, z: number, octaves: number) {
     f *= 2;
   }
   return s;
-}
-
-function mix(
-  a: [number, number, number],
-  b: [number, number, number],
-  t: number
-): [number, number, number] {
-  const clamped = Math.max(0, Math.min(1, t));
-  return [
-    a[0] + (b[0] - a[0]) * clamped,
-    a[1] + (b[1] - a[1]) * clamped,
-    a[2] + (b[2] - a[2]) * clamped
-  ];
 }
 
 export function resolvePlanetSpec(nameOrId: string | number): PlanetModelSpec {
@@ -196,13 +221,29 @@ export function getPlanetSurfaceTexture(
     return tex;
   }
 
-  const W = 512;
-  const H = 256;
+  // 256x128 with O(1) permutation noise + precomputed longitude trig gives ~40x faster startup
+  const W = 256;
+  const H = 128;
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
   const g = cv.getContext('2d')!;
   const im = g.createImageData(W, H);
+  const data = im.data;
+
+  // Hoist longitude cos/sin outside the pixel loop (W evals instead of W*H evals)
+  const cosLon = new Float32Array(W);
+  const sinLon = new Float32Array(W);
+  const lonArr = new Float32Array(W);
+  for (let i = 0; i < W; i++) {
+    const lon = (i / W) * 6.2831853;
+    lonArr[i] = lon;
+    cosLon[i] = Math.cos(lon);
+    sinLon[i] = Math.sin(lon);
+  }
+
+  const p0 = palette?.[0];
+  const p1 = palette?.[1];
 
   for (let j = 0; j < H; j++) {
     const lat = (0.5 - j / H) * Math.PI;
@@ -210,85 +251,137 @@ export function getPlanetSurfaceTexture(
     const sl = Math.sin(lat);
 
     for (let i = 0; i < W; i++) {
-      const lon = (i / W) * 6.2832;
-      const x = cl * Math.cos(lon);
-      const z = cl * Math.sin(lon);
+      const lon = lonArr[i];
+      const x = cl * cosLon[i];
+      const z = cl * sinLon[i];
       const y = sl;
 
-      let col: [number, number, number] = [0.5, 0.5, 0.5];
+      let r = 0.5;
+      let gr = 0.5;
+      let b = 0.5;
       let al = 255;
-      const n = fbm(x * 3 + 5, y * 3, z * 3, 5);
+      const n = fbm(x * 3 + 5, y * 3, z * 3, 3);
 
       switch (kind) {
         case 'rock': {
-          const p = palette || [[0.35, 0.33, 0.31], [0.62, 0.59, 0.55]];
-          col = mix(p[0], p[1], n * 1.6 - 0.3 + Math.max(0, vn(x * 14, y * 14, z * 14) - 0.7) * 1.5);
+          const a = p0 || [0.35, 0.33, 0.31];
+          const c = p1 || [0.62, 0.59, 0.55];
+          const t = Math.max(0, Math.min(1, n * 1.6 - 0.3 + Math.max(0, vn(x * 14, y * 14, z * 14) - 0.7) * 1.5));
+          r = a[0] + (c[0] - a[0]) * t;
+          gr = a[1] + (c[1] - a[1]) * t;
+          b = a[2] + (c[2] - a[2]) * t;
           break;
         }
         case 'swirl': {
-          const p = palette || [[0.72, 0.55, 0.28], [0.93, 0.82, 0.55]];
-          col = mix(p[0], p[1], fbm(x * 2 + n * 2, y * 5 + n * 3, z * 2, 4) * 1.6 - 0.1);
+          const a = p0 || [0.72, 0.55, 0.28];
+          const c = p1 || [0.93, 0.82, 0.55];
+          const t = Math.max(0, Math.min(1, fbm(x * 2 + n * 2, y * 5 + n * 3, z * 2, 3) * 1.6 - 0.1));
+          r = a[0] + (c[0] - a[0]) * t;
+          gr = a[1] + (c[1] - a[1]) * t;
+          b = a[2] + (c[2] - a[2]) * t;
           break;
         }
         case 'cloud': {
-          const c2 = fbm(x * 3 + 20, y * 4 + n, z * 3, 6);
+          const c2 = fbm(x * 3 + 20, y * 4 + n, z * 3, 4);
           al = Math.max(0, Math.min(1, (c2 - 0.48) * 4)) * 235;
-          col = [1, 1, 1];
+          r = 1;
+          gr = 1;
+          b = 1;
           break;
         }
         case 'mars': {
-          col = mix([0.55, 0.25, 0.12], [0.8, 0.45, 0.25], n * 1.5);
-          col = mix(col, [0.3, 0.15, 0.1], Math.max(0, fbm(x * 4, y * 4, z * 4, 4) - 0.55) * 4);
-          if (Math.abs(y) > 0.9) col = mix(col, [0.95, 0.95, 0.98], (Math.abs(y) - 0.9) * 14);
+          const t1 = Math.max(0, Math.min(1, n * 1.5));
+          r = 0.55 + 0.25 * t1;
+          gr = 0.25 + 0.2 * t1;
+          b = 0.12 + 0.13 * t1;
+          const darkT = Math.max(0, Math.min(1, Math.max(0, fbm(x * 4, y * 4, z * 4, 3) - 0.55) * 4));
+          r += (0.3 - r) * darkT;
+          gr += (0.15 - gr) * darkT;
+          b += (0.1 - b) * darkT;
+          if (Math.abs(y) > 0.9) {
+            const capT = Math.max(0, Math.min(1, (Math.abs(y) - 0.9) * 14));
+            r += (0.95 - r) * capT;
+            gr += (0.95 - gr) * capT;
+            b += (0.98 - b) * capT;
+          }
           break;
         }
         case 'jup':
         case 'sat': {
-          const p = palette || [[0.55, 0.38, 0.25], [0.93, 0.85, 0.72]];
-          const b = Math.sin(
-            y * (kind === 'jup' ? 18 : 12) + fbm(x * 3, y * 8, z * 3, 4) * (kind === 'jup' ? 3 : 1.2)
+          const a = p0 || [0.55, 0.38, 0.25];
+          const c = p1 || [0.93, 0.85, 0.72];
+          const band = Math.sin(
+            y * (kind === 'jup' ? 18 : 12) + fbm(x * 3, y * 8, z * 3, 3) * (kind === 'jup' ? 3 : 1.2)
           );
-          col = mix(p[0], p[1], b * 0.5 + 0.5 + (n - 0.5) * 0.3);
+          const t = Math.max(0, Math.min(1, band * 0.5 + 0.5 + (n - 0.5) * 0.3));
+          r = a[0] + (c[0] - a[0]) * t;
+          gr = a[1] + (c[1] - a[1]) * t;
+          b = a[2] + (c[2] - a[2]) * t;
           if (kind === 'jup') {
             const dx = (lon - 3.8) * cl * 1.2;
             const dy = (lat + 0.3) * 2.2;
-            const r = dx * dx + dy * dy;
-            if (r < 0.12) col = mix(col, [0.75, 0.3, 0.15], 1 - r / 0.12);
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 0.12) {
+              const spotT = 1 - distSq / 0.12;
+              r += (0.75 - r) * spotT;
+              gr += (0.3 - gr) * spotT;
+              b += (0.15 - b) * spotT;
+            }
           }
           break;
         }
         case 'ice': {
-          const p = palette || [[0.5, 0.8, 0.85], [0.7, 0.92, 0.93]];
-          col = mix(p[0], p[1], 0.5 + Math.sin(y * 8) * 0.15 + (n - 0.5) * 0.15);
+          const a = p0 || [0.5, 0.8, 0.85];
+          const c = p1 || [0.7, 0.92, 0.93];
+          const t = Math.max(0, Math.min(1, 0.5 + Math.sin(y * 8) * 0.15 + (n - 0.5) * 0.15));
+          r = a[0] + (c[0] - a[0]) * t;
+          gr = a[1] + (c[1] - a[1]) * t;
+          b = a[2] + (c[2] - a[2]) * t;
           break;
         }
         case 'nep': {
-          const p = palette || [[0.12, 0.22, 0.65], [0.3, 0.5, 0.9]];
-          col = mix(p[0], p[1], 0.5 + Math.sin(y * 14 + n * 3) * 0.25 + (n - 0.5) * 0.4);
+          const a = p0 || [0.12, 0.22, 0.65];
+          const c = p1 || [0.3, 0.5, 0.9];
+          const t = Math.max(0, Math.min(1, 0.5 + Math.sin(y * 14 + n * 3) * 0.25 + (n - 0.5) * 0.4));
+          r = a[0] + (c[0] - a[0]) * t;
+          gr = a[1] + (c[1] - a[1]) * t;
+          b = a[2] + (c[2] - a[2]) * t;
           const qx = (lon - 2) * cl;
           const qy = lat + 0.35;
           const qr = qx * qx * 2 + qy * qy * 6;
-          if (qr < 0.05) col = mix(col, [0.05, 0.08, 0.3], 1 - qr / 0.05);
+          if (qr < 0.05) {
+            const spotT = 1 - qr / 0.05;
+            r += (0.05 - r) * spotT;
+            gr += (0.08 - gr) * spotT;
+            b += (0.3 - b) * spotT;
+          }
           break;
         }
         case 'pluto': {
-          const p = palette || [[0.45, 0.34, 0.3], [0.86, 0.78, 0.7]];
-          col = mix(p[0], p[1], n * 1.4 - 0.2);
+          const a = p0 || [0.45, 0.34, 0.3];
+          const c = p1 || [0.86, 0.78, 0.7];
+          const t = Math.max(0, Math.min(1, n * 1.4 - 0.2));
+          r = a[0] + (c[0] - a[0]) * t;
+          gr = a[1] + (c[1] - a[1]) * t;
+          b = a[2] + (c[2] - a[2]) * t;
           const px = (lon - 3.1) * cl * 1.4;
           const py = (lat - 0.15) * 1.8;
           const pr = px * px + py * py;
           if (pr < 0.22) {
-            col = mix(col, [0.94, 0.91, 0.87], Math.min(1, (1 - pr / 0.22) * 1.2));
+            const heartT = Math.min(1, (1 - pr / 0.22) * 1.2);
+            r += (0.94 - r) * heartT;
+            gr += (0.91 - gr) * heartT;
+            b += (0.87 - b) * heartT;
           }
           break;
         }
       }
 
       const o = (j * W + i) * 4;
-      im.data[o] = col[0] * 255;
-      im.data[o + 1] = col[1] * 255;
-      im.data[o + 2] = col[2] * 255;
-      im.data[o + 3] = al;
+      data[o] = r * 255;
+      data[o + 1] = gr * 255;
+      data[o + 2] = b * 255;
+      data[o + 3] = al;
     }
   }
 

@@ -24,6 +24,8 @@ export interface PlanetDef {
   periodDays: number;
   rotationPeriodHours: number;
   axialTilt: number; // in deg
+  meanLongitudeJ2000: number; // L0 in deg at J2000.0
+  longitudeOfPerihelion: number; // varpi in deg at J2000.0
   radius: number; // visual scale
   color: string;
   orbitColor: string;
@@ -41,6 +43,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 87.97,
     rotationPeriodHours: 1407.6,
     axialTilt: 0.034,
+    meanLongitudeJ2000: 252.25084,
+    longitudeOfPerihelion: 77.45645,
     radius: 0.42,
     color: '#a8a29e',
     orbitColor: '#78716c',
@@ -56,6 +60,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 224.7,
     rotationPeriodHours: -5832.5,
     axialTilt: 177.3,
+    meanLongitudeJ2000: 181.97973,
+    longitudeOfPerihelion: 131.53298,
     radius: 0.78,
     color: '#f59e0b',
     orbitColor: '#b45309',
@@ -71,6 +77,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 365.256,
     rotationPeriodHours: 23.934,
     axialTilt: 23.44,
+    meanLongitudeJ2000: 100.46435,
+    longitudeOfPerihelion: 102.94719,
     radius: EARTH_RADIUS,
     color: '#00d2ff',
     orbitColor: '#00b4d8',
@@ -86,6 +94,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 686.98,
     rotationPeriodHours: 24.62,
     axialTilt: 25.19,
+    meanLongitudeJ2000: 355.45332,
+    longitudeOfPerihelion: 336.04084,
     radius: 0.55,
     color: '#ef4444',
     orbitColor: '#991b1b',
@@ -101,6 +111,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 4332.6,
     rotationPeriodHours: 9.925,
     axialTilt: 3.13,
+    meanLongitudeJ2000: 34.40438,
+    longitudeOfPerihelion: 14.75385,
     radius: 1.65,
     color: '#fbbf24',
     orbitColor: '#d97706',
@@ -116,6 +128,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 10759.2,
     rotationPeriodHours: 10.656,
     axialTilt: 26.73,
+    meanLongitudeJ2000: 49.94432,
+    longitudeOfPerihelion: 92.43194,
     radius: 1.38,
     color: '#fde047',
     orbitColor: '#ca8a04',
@@ -131,6 +145,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 30685.4,
     rotationPeriodHours: -17.24,
     axialTilt: 97.77,
+    meanLongitudeJ2000: 313.23218,
+    longitudeOfPerihelion: 170.96424,
     radius: 1.05,
     color: '#38bdf8',
     orbitColor: '#0284c7',
@@ -146,6 +162,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 60190.0,
     rotationPeriodHours: 16.11,
     axialTilt: 28.32,
+    meanLongitudeJ2000: 304.88003,
+    longitudeOfPerihelion: 44.97135,
     radius: 1.0,
     color: '#3b82f6',
     orbitColor: '#1d4ed8',
@@ -161,6 +179,8 @@ export const PLANETS: PlanetDef[] = [
     periodDays: 90560.0,
     rotationPeriodHours: -153.29,
     axialTilt: 122.53,
+    meanLongitudeJ2000: 238.92881,
+    longitudeOfPerihelion: 224.06676,
     radius: 0.35,
     color: '#f87171',
     orbitColor: '#b91c1c',
@@ -169,23 +189,34 @@ export const PLANETS: PlanetDef[] = [
   }
 ];
 
+// J2000.0 reference epoch: 2000-01-01 12:00:00 UTC
+const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+
 /**
- * Calculate planet position in heliocentric coordinates given a day offset (timestamp)
+ * Calculate planet position in heliocentric coordinates given a day offset from now
  */
 export function getPlanetPosition(planet: PlanetDef, daysFromEpoch: number): [number, number, number] {
+  const daysSinceJ2000 = (Date.now() - J2000_MS) / 86400000 + daysFromEpoch;
   const meanMotion = (2 * Math.PI) / planet.periodDays;
-  const meanAnomaly = meanMotion * daysFromEpoch;
+  const lonPeri = degToRad(planet.longitudeOfPerihelion);
+  const meanLongitude = degToRad(planet.meanLongitudeJ2000) + meanMotion * daysSinceJ2000;
+  const meanAnomaly = meanLongitude - lonPeri;
   const a = planet.semiMajorAxis * AU_SCALE;
   const e = planet.eccentricity;
   const inc = degToRad(planet.inclination);
 
   // Keplerian true anomaly approximation
-  const trueAnomaly = meanAnomaly + (2 * e - (e * e * e) / 4) * Math.sin(meanAnomaly);
+  const trueAnomaly =
+    meanAnomaly +
+    (2 * e - (e * e * e) / 4) * Math.sin(meanAnomaly) +
+    (5 / 4) * e * e * Math.sin(2 * meanAnomaly);
   const r = (a * (1 - e * e)) / (1 + e * Math.cos(trueAnomaly));
 
-  const x = r * Math.cos(trueAnomaly);
-  const z = r * Math.sin(trueAnomaly) * Math.cos(inc);
-  const y = r * Math.sin(trueAnomaly) * Math.sin(inc);
+  // Heliocentric ecliptic longitude in computeKeplerianOrbit scene axes (+X, +Y, -Z)
+  const helioLon = trueAnomaly + lonPeri;
+  const x = r * Math.cos(helioLon);
+  const z = -r * Math.sin(helioLon) * Math.cos(inc);
+  const y = r * Math.sin(helioLon) * Math.sin(inc);
 
   return [x, y, z];
 }
@@ -225,13 +256,15 @@ export function getPlanetOrbitPoints(planet: PlanetDef, numPoints: number = 120)
   const a = planet.semiMajorAxis * AU_SCALE;
   const e = planet.eccentricity;
   const inc = degToRad(planet.inclination);
+  const lonPeri = degToRad(planet.longitudeOfPerihelion);
 
   for (let i = 0; i <= numPoints; i++) {
     const theta = (i / numPoints) * 2 * Math.PI;
     const r = (a * (1 - e * e)) / (1 + e * Math.cos(theta));
-    const x = r * Math.cos(theta);
-    const z = r * Math.sin(theta) * Math.cos(inc);
-    const y = r * Math.sin(theta) * Math.sin(inc);
+    const helioLon = theta + lonPeri;
+    const x = r * Math.cos(helioLon);
+    const z = -r * Math.sin(helioLon) * Math.cos(inc);
+    const y = r * Math.sin(helioLon) * Math.sin(inc);
     points.push([x, y, z]);
   }
   return points;

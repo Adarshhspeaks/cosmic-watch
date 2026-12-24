@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 
 function createMilkyWayTexture(): THREE.CanvasTexture {
-  const width = 1024;
-  const height = 512;
+  const width = 512;
+  const height = 256;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -54,7 +54,7 @@ function createMilkyWayTexture(): THREE.CanvasTexture {
     }
 
     // Fine galactic core dust lane & micro-stars
-    for (let i = 0; i < 600; i++) {
+    for (let i = 0; i < 250; i++) {
       const sx = rand() * width;
       const sy = height * (0.28 + rand() * 0.44);
       const alpha = 0.1 + rand() * 0.45;

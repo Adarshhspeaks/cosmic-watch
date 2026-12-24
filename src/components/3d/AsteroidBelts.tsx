@@ -105,8 +105,8 @@ export const AsteroidBelts: React.FC<AsteroidBeltsProps> = ({
   const beltMeshRef = useRef<THREE.InstancedMesh>(null);
   const trojanMeshRef = useRef<THREE.InstancedMesh>(null);
 
-  const beltCount = 1400;
-  const trojanCount = 400;
+  const beltCount = 900;
+  const trojanCount = 240;
 
   // Generate Keplerian orbital seeds for 1400 main belt asteroids
   const beltSeeds = useMemo(() => {
